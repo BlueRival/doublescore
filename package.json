@@ -1,11 +1,15 @@
 {
   "name": "doublescore",
-  "description": "Utility functions for managing data structures and measurement.",
+  "description": "Copies, merges and walks plain data, nested as deep as you like, with each function returning the type it is given.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
   "version": "1.0.2",
   "repository": {
     "type": "git",
-    "url": "git://github.com/bluerival/doublescore.git"
+    "url": "git+https://github.com/BlueRival/doublescore.git"
+  },
+  "homepage": "https://bluerival.com/oss/doublescore",
+  "bugs": {
+    "url": "https://github.com/BlueRival/doublescore/issues"
   },
   "scripts": {
     "build": "node bin/build.mts",
