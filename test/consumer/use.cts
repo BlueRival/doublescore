@@ -1,0 +1,27 @@
+// A user's file that loads doublescore with require. It is type checked, never run.
+
+import __ = require('doublescore');
+
+const defaults = { port: 80, db: { host: 'localhost' } };
+const merged: typeof defaults = __.mixin(defaults, { port: 8080 });
+const copy: number[] = __.clone([1, 2, 3]);
+const type: __.TypeName = __.getType(1.5);
+const flags: boolean[] = [__.isArray([]), __.isNumber(1), __.isObject({})];
+const elapsed: number = __.timer()();
+const paused: Promise<void> = __.wait(1);
+const leaves: __.Value[] = __.flatten([1, [2, 3]]);
+
+__.iterate({ a: [1, 2] }, (leaf: __.Value, path: __.Path) => {
+  console.error(leaf, path);
+});
+
+console.error(
+  merged,
+  copy,
+  type,
+  flags,
+  elapsed,
+  paused,
+  leaves,
+  __({}).isObject(),
+);

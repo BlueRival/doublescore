@@ -1,4 +1,4 @@
-# Compiled source #
+# Compiled source and generated files #
 ###################
 *.com
 *.class
@@ -6,10 +6,8 @@
 *.exe
 *.o
 *.so
-*.pyc
-__pycache__
+coverage
 dist
-node_modules
 
 # Packages #
 ############
@@ -37,10 +35,15 @@ ehthumbs.db
 Icon?
 Thumbs.db
 
-# IDE Project Files #
+# Specific #
 #####################
 oauth.config
+node_modules
 .idea
 *.iml
-.vscode/settings.json
 etc
+coverage
+
+# The packed package, installed for the real runs
+.real
+*.tgz
