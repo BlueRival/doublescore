@@ -254,6 +254,12 @@
       // The compiler checks those imports.
       "files": ["src/index.mts", "test/**"],
       "rules": { "import/default": "off" }
+    },
+    {
+      // The real run checks that each named export of the package is the function of the
+      // same name on its default export, so it reads both on purpose.
+      "files": ["test/real/load.mjs"],
+      "rules": { "import/no-named-as-default-member": "off" }
     }
   ],
   "ignorePatterns": ["coverage", "dist", ".real"]
