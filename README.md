@@ -14,7 +14,7 @@ you like. It has no dependencies, and each function returns the type it is given
 - `iterate(value, visit)` calls `visit` for each leaf, with its path. `flatten(...values)` lists the leaves.
 - `getType(value)` is `typeof` with finer answers: `'array'`, `'date'`, `'integer'`, `'float'` and more.
 - `isArray`, `isNumber` and `isObject` answer one question each.
-- `timer()` measures elapsed milliseconds.
+- `timer()` measures elapsed milliseconds. `wait(ms)` resolves after `ms` milliseconds.
 
 No function changes its input. None calls itself, so the depth of a structure is limited only by memory. A circular
 structure, or an object that is not plain data, such as an instance of a class or a Map, throws a TypeError that
@@ -144,6 +144,15 @@ elapsed(true); // the same, and starts counting again from now
 ```
 
 The clock has a resolution of 1 ms. To time something that takes less than about 10 ms, run it many times and divide.
+
+### wait()
+
+```typescript
+await wait(250); // resolves after 250 ms
+```
+
+`ms` is a number from 0 to 2147483647, the longest delay `setTimeout` supports. Any other value rejects with a
+`RangeError`, where `setTimeout` would fire at once.
 
 ## Version 2
 

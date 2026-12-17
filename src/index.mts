@@ -14,6 +14,7 @@ export const {
   iterate,
   mixin,
   timer,
+  wait,
 } = doublescore;
 export default doublescore;
 export type Path = doublescore.Path;

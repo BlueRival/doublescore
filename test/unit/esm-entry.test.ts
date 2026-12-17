@@ -19,6 +19,7 @@ describe('ESM entry', () => {
         named.iterate,
         named.mixin,
         named.timer,
+        named.wait,
       ],
       [
         __.clone,
@@ -30,6 +31,7 @@ describe('ESM entry', () => {
         __.iterate,
         __.mixin,
         __.timer,
+        __.wait,
       ],
     );
   });

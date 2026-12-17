@@ -14,6 +14,7 @@ import {
   isObject,
   type TypeName as TypeNameType,
 } from './types';
+import wait from './wait';
 import type { Value as ValueType } from './walk';
 
 /** Each function of doublescore, applied to the value given to doublescore(). */
@@ -55,6 +56,7 @@ const doublescore = Object.assign(wrap, {
   iterate,
   mixin,
   timer,
+  wait,
 });
 
 // A namespace of the same name adds the types to what require('doublescore') gives.

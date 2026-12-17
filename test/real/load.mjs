@@ -15,10 +15,22 @@ import doublescore, {
   iterate,
   mixin,
   timer,
+  wait,
 } from 'doublescore';
 
 assert.deepStrictEqual(
-  [clone, flatten, getType, isArray, isNumber, isObject, iterate, mixin, timer],
+  [
+    clone,
+    flatten,
+    getType,
+    isArray,
+    isNumber,
+    isObject,
+    iterate,
+    mixin,
+    timer,
+    wait,
+  ],
   [
     doublescore.clone,
     doublescore.flatten,
@@ -29,6 +41,7 @@ assert.deepStrictEqual(
     doublescore.iterate,
     doublescore.mixin,
     doublescore.timer,
+    doublescore.wait,
   ],
 );
 assert.deepStrictEqual(mixin({ a: 1 }, { a: 2 }), { a: 2 });

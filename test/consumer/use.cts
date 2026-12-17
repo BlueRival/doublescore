@@ -8,10 +8,20 @@ const copy: number[] = __.clone([1, 2, 3]);
 const type: __.TypeName = __.getType(1.5);
 const flags: boolean[] = [__.isArray([]), __.isNumber(1), __.isObject({})];
 const elapsed: number = __.timer()();
+const paused: Promise<void> = __.wait(1);
 const leaves: __.Value[] = __.flatten([1, [2, 3]]);
 
 __.iterate({ a: [1, 2] }, (leaf: __.Value, path: __.Path) => {
   console.error(leaf, path);
 });
 
-console.error(merged, copy, type, flags, elapsed, leaves, __({}).isObject());
+console.error(
+  merged,
+  copy,
+  type,
+  flags,
+  elapsed,
+  paused,
+  leaves,
+  __({}).isObject(),
+);

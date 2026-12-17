@@ -17,7 +17,7 @@ export default defineConfig({
       // Coverage never falls: autoUpdate raises each bar to the measured value.
       thresholds: {
         lines: 100,
-        branches: 99,
+        branches: 99.03,
         functions: 100,
         statements: 100,
         autoUpdate: true,

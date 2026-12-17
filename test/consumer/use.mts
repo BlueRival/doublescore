@@ -10,6 +10,7 @@ import __, {
   iterate,
   mixin,
   timer,
+  wait,
   type Path,
   type TypeName,
   type Value,
@@ -21,6 +22,7 @@ const copy: number[] = clone([1, 2, 3]);
 const type: TypeName = getType(1.5);
 const flags: boolean[] = [isArray([]), isNumber(1), isObject({})];
 const elapsed: number = timer()();
+const paused: Promise<void> = wait(1);
 const leaves: Value[] = flatten([1, [2, 3]]);
 
 iterate({ a: [1, 2] }, (leaf: Value, path: Path) => {
@@ -28,4 +30,4 @@ iterate({ a: [1, 2] }, (leaf: Value, path: Path) => {
 });
 
 const wrapped: typeof defaults = __(defaults).mixin({ port: 1 });
-console.error(merged, copy, type, flags, elapsed, leaves, wrapped);
+console.error(merged, copy, type, flags, elapsed, paused, leaves, wrapped);
