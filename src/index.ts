@@ -46,7 +46,7 @@ doublescore.mixin = mixin;
 doublescore.timer = timer;
 
 // A namespace of the same name adds the types to what require('doublescore') gives.
-// oxlint ignores nothing here: the namespace holds types only.
+// The namespace holds only types, so require() users can name them, for example doublescore.Value.
 declare namespace doublescore {
   export type { Path, TypeName, Value, Visitor, Wrapped };
 }
