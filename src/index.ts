@@ -1,24 +1,35 @@
 import { clone } from './clone';
-import { flatten, iterate, type Path, type Visitor } from './iterate';
+import {
+  flatten,
+  iterate,
+  type Path as PathType,
+  type Visitor as VisitorType,
+} from './iterate';
 import { mixin } from './mixin';
 import timer from './timer';
-import { getType, isArray, isNumber, isObject, type TypeName } from './types';
-import type { Value } from './walk';
+import {
+  getType,
+  isArray,
+  isNumber,
+  isObject,
+  type TypeName as TypeNameType,
+} from './types';
+import type { Value as ValueType } from './walk';
 
 /** Each function of doublescore, applied to the value given to doublescore(). */
-interface Wrapped<T> {
+interface WrappedType<T> {
   readonly clone: () => T;
-  readonly flatten: () => Value[];
-  readonly getType: () => TypeName;
+  readonly flatten: () => ValueType[];
+  readonly getType: () => TypeNameType;
   readonly isArray: () => boolean;
   readonly isNumber: () => boolean;
   readonly isObject: () => boolean;
-  readonly iterate: (visit: Visitor) => void;
+  readonly iterate: (visit: VisitorType) => void;
   readonly mixin: (...sources: readonly Partial<T>[]) => T;
 }
 
 /** Each function of doublescore, applied to value. */
-function doublescore<T>(value: T): Wrapped<T> {
+function wrap<T>(value: T): WrappedType<T> {
   return {
     clone: () => clone(value),
     flatten: () => flatten(value),
@@ -34,21 +45,26 @@ function doublescore<T>(value: T): Wrapped<T> {
 }
 
 // The functions are members of doublescore too, as require('doublescore').clone and so on.
-// The compiler sees these assignments as the declaration of each member.
-doublescore.clone = clone;
-doublescore.flatten = flatten;
-doublescore.getType = getType;
-doublescore.isArray = isArray;
-doublescore.isNumber = isNumber;
-doublescore.isObject = isObject;
-doublescore.iterate = iterate;
-doublescore.mixin = mixin;
-doublescore.timer = timer;
+const doublescore = Object.assign(wrap, {
+  clone,
+  flatten,
+  getType,
+  isArray,
+  isNumber,
+  isObject,
+  iterate,
+  mixin,
+  timer,
+});
 
 // A namespace of the same name adds the types to what require('doublescore') gives.
 // The namespace holds only types, so require() users can name them, for example doublescore.Value.
-declare namespace doublescore {
-  export type { Path, TypeName, Value, Visitor, Wrapped };
+namespace doublescore {
+  export type Path = PathType;
+  export type TypeName = TypeNameType;
+  export type Value = ValueType;
+  export type Visitor = VisitorType;
+  export type Wrapped<T> = WrappedType<T>;
 }
 
 // `export =` makes module.exports the function itself, so require('doublescore') is the
