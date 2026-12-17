@@ -8,10 +8,13 @@
     "url": "git://github.com/bluerival/doublescore.git"
   },
   "scripts": {
+    "build": "node bin/build.mts",
     "format": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json",
+    "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json",
     "test-watch": "vitest",
     "test": "vitest run --coverage",
+    "prepack": "npm run build",
     "prepare": "husky"
   },
   "keywords": [
@@ -28,6 +31,24 @@
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
