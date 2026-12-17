@@ -1,7 +1,6 @@
 import * as assert from 'assert';
-import __ from '../index';
+import __ from '../../src/index';
 
-export default function ( __: __ ) {
 
   describe( 'clone', () => {
 
@@ -149,4 +148,4 @@ export default function ( __: __ ) {
     } );
 
   } );
-}
+

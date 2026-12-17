@@ -1,8 +1,8 @@
-import * as types from './lib/types';
-import clone from './lib/clone';
-import iterate from './lib/iterate';
-import mixin from './lib/mixin';
-import timer from './lib/timer';
+import * as types from './types';
+import clone from './clone';
+import iterate from './iterate';
+import mixin from './mixin';
+import timer from './timer';
 
 function DoubleScore( ...args: any[] ) {
 

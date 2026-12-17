@@ -1,7 +1,6 @@
 import * as assert from 'assert';
-import __ from '../index';
+import __ from '../../src/index';
 
-export default function ( __: __ ) {
 
   describe( 'getType', () => {
 
@@ -109,4 +108,23 @@ export default function ( __: __ ) {
 
   } );
 
-}
+
+
+describe('getType of special numbers', () => {
+  it('returns not-a-number for NaN', () => {
+    assert.strictEqual(__.getType(NaN), 'not-a-number');
+  });
+
+  it('returns infinity for Infinity', () => {
+    assert.strictEqual(__.getType(Infinity), 'infinity');
+  });
+
+  it('returns integer for a bigint', () => {
+    assert.strictEqual(__.getType(10n), 'integer');
+  });
+
+  it('types a Number object by its value', () => {
+    assert.strictEqual(__.getType(new Number(5)), 'integer');
+    assert.strictEqual(__.getType(new Number(1.5)), 'float');
+  });
+});

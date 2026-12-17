@@ -1,7 +1,6 @@
 import * as assert from 'assert';
-import __ from '../index';
+import __ from '../../src/index';
 
-export default function ( __: __ ) {
 
   describe( 'iterate', () => {
 
@@ -210,4 +209,10 @@ export default function ( __: __ ) {
 
   } );
 
-}
+
+
+describe('iterate with fewer than two arguments', () => {
+  it('calls nothing and returns undefined', () => {
+    assert.strictEqual(__.iterate(() => assert.fail('called')), undefined);
+  });
+});
