@@ -100,6 +100,10 @@ describe('getType of special numbers', () => {
     assert.strictEqual(__.getType(Infinity), 'infinity');
   });
 
+  it('returns infinity for -Infinity, which is not a float', () => {
+    assert.strictEqual(__.getType(-Infinity), 'infinity');
+  });
+
   it('returns integer for a bigint', () => {
     assert.strictEqual(__.getType(10n), 'integer');
   });

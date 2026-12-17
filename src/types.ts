@@ -43,12 +43,12 @@ export function isObject(value: Value): boolean {
   );
 }
 
-/** The kind of a number: float, integer, infinity or not-a-number. */
+/** The kind of a number: float, integer, infinity (either sign) or not-a-number. */
 function numberType(value: number): TypeName {
   if (Number.isNaN(value)) {
     return 'not-a-number';
   }
-  if (value === Infinity) {
+  if (value === Infinity || value === -Infinity) {
     return 'infinity';
   }
   return Number.isInteger(value) ? 'integer' : 'float';
