@@ -1,226 +1,120 @@
 import * as assert from 'assert';
-import __ from '../../src/index';
+import __, { type Path, type Value } from '../../src/index';
+
+const visits = (value: Value): (readonly [Value, Path])[] => {
+  const seen: (readonly [Value, Path])[] = [];
+  __.iterate(value, (leaf, path) => {
+    seen.push([leaf, path]);
+  });
+  return seen;
+};
+
+interface Link {
+  readonly next?: Link;
+  readonly mark?: number;
+}
+
+const run = (): number => 1;
 
 describe('iterate', () => {
-  const iterateCheck = (check: any, wrapper: any) => {
-    let iteratorCallCount = 0; // counts how many times the iterator was called
-    const iteratorCallValues = check.output; // all the expected values passed to the iterator
+  it('visits every leaf in order, with the indexes and keys that lead to it', () => {
+    assert.deepStrictEqual(
+      visits({ list: [1, { a: 'x' }], b: true, c: { d: { e: null } } }),
+      [
+        [1, ['list', 0]],
+        ['x', ['list', 1, 'a']],
+        [true, ['b']],
+        [null, ['c', 'd', 'e']],
+      ],
+    );
+  });
 
-    const iterator = (value: any, index: any) => {
-      // if the iterator is called, there should be more values expected
-      assert.ok(iteratorCallCount < iteratorCallValues.length);
+  it('visits a value that is not a container once, with an empty path', () => {
+    assert.deepStrictEqual(visits(5), [[5, []]]);
+  });
 
-      // make sure the index passed back is the expected one
-      assert.strictEqual(
-        JSON.stringify(index, null, 4),
-        JSON.stringify(iteratorCallValues[iteratorCallCount].index, null, 4),
-      );
+  it('visits nothing inside an empty object, an empty array or a hole', () => {
+    const sparse: number[] = [];
+    sparse[1] = 2;
 
-      // make sure the value passed back is the expected one
-      assert.strictEqual(
-        JSON.stringify(value, null, 4),
-        JSON.stringify(iteratorCallValues[iteratorCallCount].value, null, 4),
-      );
-
-      // increment to look for the next value, if any
-      iteratorCallCount++;
-    };
-
-    // run iterator
-    if (wrapper) {
-      __.apply(__, check.input).iterate(iterator);
-    } else {
-      // push test iterator function onto values to check
-      check.input.push(iterator);
-      __.iterate.apply(__, check.input);
-      // remove the test iterator
-      check.input.pop();
-    }
-
-    // make sure all expected values were output
-    assert.ok(iteratorCallCount >= iteratorCallValues.length);
-  };
-
-  const iterateChecks = (checks: any) => {
-    // tslint:disable-next-line:prefer-for-of
-    for (let i = 0; i < checks.length; i++) {
-      iterateCheck(checks[i], true);
-      iterateCheck(checks[i], false);
-    }
-  };
-
-  it('should loop recursively through an arbitrary set of nested arrays, objects and scalar values', () => {
-    iterateChecks([
-      {
-        input: [
-          0,
-          [1, 2],
-          {
-            three: 4,
-            five: 6,
-          },
-          7,
-          8,
-          [
-            9,
-            {
-              ten: 11,
-              twelve: [13, 15, [[[[16]]], 17]],
-            },
-            [18, [[[19], 20]]],
-          ],
-          21,
-        ],
-        output: [
-          {
-            value: 0,
-            index: [0],
-          },
-          {
-            value: 1,
-            index: [1, 0],
-          },
-          {
-            value: 2,
-            index: [1, 1],
-          },
-          {
-            value: 4,
-            index: [2, 'three'],
-          },
-          {
-            value: 6,
-            index: [2, 'five'],
-          },
-          {
-            value: 7,
-            index: [3],
-          },
-          {
-            value: 8,
-            index: [4],
-          },
-          {
-            value: 9,
-            index: [5, 0],
-          },
-          {
-            value: 11,
-            index: [5, 1, 'ten'],
-          },
-          {
-            value: 13,
-            index: [5, 1, 'twelve', 0],
-          },
-          {
-            value: 15,
-            index: [5, 1, 'twelve', 1],
-          },
-          {
-            value: 16,
-            index: [5, 1, 'twelve', 2, 0, 0, 0, 0],
-          },
-          {
-            value: 17,
-            index: [5, 1, 'twelve', 2, 1],
-          },
-          {
-            value: 18,
-            index: [5, 2, 0],
-          },
-          {
-            value: 19,
-            index: [5, 2, 1, 0, 0, 0],
-          },
-          {
-            value: 20,
-            index: [5, 2, 1, 0, 1],
-          },
-          {
-            value: 21,
-            index: [6],
-          },
-        ],
-      },
+    assert.deepStrictEqual(visits({ a: {}, b: [], c: sparse }), [
+      [2, ['c', 1]],
     ]);
   });
 
-  describe('flatten', () => {
-    it('should combine multiple 1d arrays into a single array, using stable recursive merge', () => {
-      assert.deepStrictEqual(
-        __.iterate.flatten(
-          [0, 1, 2, 3],
-          ['a', 'b', 'c'],
-          [{ one: 'two', three: -3, four: false }, 'b', 'c'],
-          [],
-          [-1, null],
-          ['a', [false, true, -1, null], 'c'],
-        ),
-        [
-          0,
-          1,
-          2,
-          3,
-          'a',
-          'b',
-          'c',
-          'two',
-          -3,
-          false,
-          'b',
-          'c',
-          -1,
-          null,
-          'a',
-          false,
-          true,
-          -1,
-          null,
-          'c',
-        ],
-      );
+  it('treats a date, a regular expression and a function as leaves', () => {
+    const date = new Date(0);
+    const pattern = /a/u;
 
-      assert.deepStrictEqual(
-        __(
-          [0, 1, 2, 3],
-          ['a', 'b', 'c'],
-          [{ one: 'two', three: -3, four: false }, 'b', 'c'],
-          [],
-          [-1, null],
-          ['a', [false, true, -1, null], 'c'],
-        ).iterate.flatten(),
-        [
-          0,
-          1,
-          2,
-          3,
-          'a',
-          'b',
-          'c',
-          'two',
-          -3,
-          false,
-          'b',
-          'c',
-          -1,
-          null,
-          'a',
-          false,
-          true,
-          -1,
-          null,
-          'c',
-        ],
-      );
+    assert.deepStrictEqual(visits([date, pattern, run]), [
+      [date, [0]],
+      [pattern, [1]],
+      [run, [2]],
+    ]);
+  });
+
+  it('gives the same visits through the wrapper', () => {
+    const seen: Path[] = [];
+    __({ a: [1, 2] }).iterate((_leaf, path) => {
+      seen.push(path);
     });
+
+    assert.deepStrictEqual(seen, [
+      ['a', 0],
+      ['a', 1],
+    ]);
+  });
+
+  it('refuses an instance of a class and a circular structure', () => {
+    const circle: { self?: object } = {};
+    circle.self = circle;
+    const messages = [{ value: new Map() }, circle].map(value => {
+      try {
+        visits(value);
+        return 'no error';
+      } catch (error) {
+        return error instanceof TypeError ? error.message : 'not a TypeError';
+      }
+    });
+
+    assert.deepStrictEqual(messages, [
+      'doublescore walks only plain objects and arrays, not instances of classes',
+      'doublescore cannot walk a circular structure',
+    ]);
+  });
+
+  it('walks structures nested deeper than the call stack could hold', () => {
+    const depth = 100_000;
+    let nested: Link = { mark: 1 };
+    for (let level = 0; level < depth; level++) {
+      nested = { next: nested };
+    }
+    const seen = visits(nested);
+
+    assert.deepStrictEqual(
+      [seen.length, seen[0]?.[0], seen[0]?.[1].length],
+      [1, 1, depth + 1],
+    );
   });
 });
 
-describe('iterate with fewer than two arguments', () => {
-  it('calls nothing and returns undefined', () => {
-    assert.strictEqual(
-      __.iterate(() => assert.fail('called')),
-      undefined,
+describe('flatten', () => {
+  it('lists the leaves of every value in order', () => {
+    assert.deepStrictEqual(
+      __.flatten([1, [2, { a: 3, b: [4] }]], 5, {
+        c: null,
+        d: undefined,
+        f: run,
+      }),
+      [1, 2, 3, 4, 5, null, undefined, run],
     );
+  });
+
+  it('gives the same leaves through the wrapper', () => {
+    assert.deepStrictEqual(__([[1], [2, 3]]).flatten(), [1, 2, 3]);
+  });
+
+  it('lists nothing for no values', () => {
+    assert.deepStrictEqual(__.flatten(), []);
   });
 });

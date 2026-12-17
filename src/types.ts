@@ -1,76 +1,88 @@
-'use strict';
+import type { Value } from './walk';
 
-type TypeNames =
-  | 'null'
+/** What getType tells a value to be. */
+export type TypeName =
   | 'array'
+  | 'bigint'
+  | 'boolean'
   | 'date'
-  | 'regex'
-  | 'number'
-  | 'object'
-  | 'function'
-  | 'not-a-number'
-  | 'infinity'
   | 'float'
+  | 'function'
+  | 'infinity'
   | 'integer'
+  | 'not-a-number'
+  | 'null'
+  | 'object'
+  | 'regex'
+  | 'string'
+  | 'symbol'
   | 'undefined';
 
-const isArray = (arg: any): boolean => {
-  return Array.isArray(arg);
-};
+/** True for a Number object, as new Number(1) makes. Unlike instanceof, true for one made in another realm too. */
+function isNumberObject(value: object): boolean {
+  return Object.prototype.toString.call(value) === '[object Number]';
+}
 
-const isNumber = (arg: any): boolean => {
-  return typeof arg === 'number' && !isNaN(arg);
-};
+/** True for an array. */
+export function isArray(value: Value): boolean {
+  return Array.isArray(value);
+}
 
-const isObject = (arg: any): boolean => {
+/** True for a number that is not NaN. */
+export function isNumber(value: Value): boolean {
+  return typeof value === 'number' && !Number.isNaN(value);
+}
+
+/** True for any object but an array, a Number object and null. */
+export function isObject(value: Value): boolean {
   return (
-    typeof arg === 'object' &&
-    !isArray(arg) &&
-    !(arg instanceof Number) &&
-    arg !== null
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    !isNumberObject(value)
   );
-};
+}
 
-const getType = (arg: any): TypeNames => {
-  // handle exceptions that typeof doesn't handle
-  if (arg === null) {
-    return 'null';
-  } else if (arg === undefined) {
-    return 'undefined';
-  } else if (isArray(arg)) {
+/** The kind of a number: float, integer, infinity or not-a-number. */
+function numberType(value: number): TypeName {
+  if (Number.isNaN(value)) {
+    return 'not-a-number';
+  }
+  if (value === Infinity) {
+    return 'infinity';
+  }
+  return Number.isInteger(value) ? 'integer' : 'float';
+}
+
+/** The kind of an object: array, date, regex, a kind of number for a Number object, or object. */
+function objectType(value: object): TypeName {
+  if (Array.isArray(value)) {
     return 'array';
-  } else if (arg instanceof Date) {
+  }
+  if (value instanceof Date) {
     return 'date';
-  } else if (arg instanceof RegExp) {
+  }
+  if (value instanceof RegExp) {
     return 'regex';
   }
+  return isNumberObject(value) ? numberType(Number(value)) : 'object';
+}
 
-  if (arg instanceof Number) {
-    arg = <number>arg * 1; // TODO figure out why we do this
+/**
+ * The kind of value. Finer than typeof: it tells apart null, arrays, dates and regular
+ * expressions from other objects, and the kinds of number. A Number object counts as its
+ * number, and a bigint as an integer.
+ */
+export function getType(value: Value): TypeName {
+  if (value === null) {
+    return 'null';
   }
-
-  const typeOfVal = typeof arg;
-
-  let type: TypeNames;
-
-  // more resolution on numbers
-  if (typeOfVal === 'number') {
-    if (isNaN(arg)) {
-      type = 'not-a-number';
-    } else if (Infinity === arg) {
-      type = 'infinity';
-    } else if (Math.ceil(arg) > Math.floor(arg)) {
-      type = 'float';
-    } else {
-      type = 'integer';
-    }
-
-    return type;
-  } else if (typeOfVal === 'bigint') {
-    return 'integer';
-  } else {
-    return <TypeNames>typeOfVal;
+  if (typeof value === 'object') {
+    return objectType(value);
   }
-};
-
-export { isArray, isNumber, isObject, getType };
+  const kind = typeof value;
+  if (kind === 'number') {
+    return numberType(Number(value));
+  }
+  return kind === 'bigint' ? 'integer' : kind;
+}

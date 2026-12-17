@@ -83,9 +83,7 @@ describe('getType', () => {
 
   it('should handle objects from custom class new Class()', () => {
     class Class {
-      constructor() {
-        // NO-OP
-      }
+      public readonly field = 1;
     }
 
     assert.strictEqual(__.getType(new Class()), 'object');

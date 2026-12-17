@@ -1,470 +1,145 @@
 import * as assert from 'assert';
-import __ from '../../src/index';
+import __, { type Value } from '../../src/index';
+
+// Widens the type of a value, so a test can pass a source of another kind than the target,
+// as data parsed from JSON can.
+const loose = <V>(value: V): V | number | null => value;
+
+// A target whose fields may hold any value, as one parsed from JSON may.
+const anyFields = (
+  fields: Readonly<Record<string, Value>>,
+): Readonly<Record<string, Value>> => fields;
+
+const errorOf = (attempt: () => Value): string => {
+  try {
+    attempt();
+    return 'no error';
+  } catch (error) {
+    return error instanceof TypeError ? error.message : 'not a TypeError';
+  }
+};
+
+interface Link {
+  readonly next?: Link;
+  readonly mark?: number;
+}
+
+const run = (): number => 1;
+const other = (): number => 2;
 
 describe('mixin', () => {
-  const theObject = {
-    statusCode: 200,
-    data: {
-      subscription: {
-        id: '1234567890',
-        principal_id: 'STACK',
-        callback_url: 'https://a.host.com',
-        date_created: '2013-02-04T06:57:18Z',
-        tags: {
-          string: 'germany',
-        },
-      },
-      contacts: [
-        {
-          name: 'user1',
-        },
-        {
-          name: 'user2',
-        },
+  it('merges nested objects of each source in turn into a copy, and changes no input', () => {
+    const defaults = {
+      port: 80,
+      db: { host: 'localhost', pool: 5 },
+      tags: ['a'],
+    };
+    const first = { port: 8080 };
+    const second = { db: { host: 'db', pool: 10 } };
+    const merged = __.mixin(defaults, first, second);
+
+    assert.deepStrictEqual(
+      [merged, defaults, first, second, merged.db === second.db],
+      [
+        { port: 8080, db: { host: 'db', pool: 10 }, tags: ['a'] },
+        { port: 80, db: { host: 'localhost', pool: 5 }, tags: ['a'] },
+        { port: 8080 },
+        { db: { host: 'db', pool: 10 } },
+        false,
       ],
-    },
-    func: () => {
-      // NO-op
-    },
-  };
+    );
+  });
 
-  const theDefaultObject = {
-    statusCode: 500,
-    data: {
-      subscription: {
-        id: null,
-      },
-      contacts: [],
-    },
-  };
+  it('gives the same result through the wrapper', () => {
+    assert.deepStrictEqual(__({ a: 1, b: 2 }).mixin({ b: 3 }), { a: 1, b: 3 });
+  });
 
-  const theArray = [
-    'one',
-    1,
-    'onepointone',
-    1.1,
-    {
-      hi: 'germany',
-      bye: 'france',
-      'an array': [
-        'one',
-        () => {
-          // NO-OP
-        },
-        1,
-        'onepointone',
-        1.1,
-        {
-          'hi 2': 'germany',
-          'bye 2': 'france',
-          'an array 2': [],
-        },
+  it('never lets undefined or a missing field change a value', () => {
+    const target: { a: number | undefined; b: string } = { a: 1, b: 'x' };
+    const merged = __.mixin(target, { a: undefined }, {});
+
+    assert.deepStrictEqual(merged, { a: 1, b: 'x' });
+  });
+
+  it('replaces any value but an object or array, null included', () => {
+    const merged = __.mixin(
+      { a: loose(1), b: loose('x'), c: run, d: new Date(0) },
+      { a: null, b: 'y', c: other, d: new Date(5) },
+    );
+
+    assert.deepStrictEqual(
+      [merged.a, merged.b, merged.c === other, merged.d.getTime()],
+      [null, 'y', true, 5],
+    );
+  });
+
+  it('keeps an object or array in the target when the source has another kind of value', () => {
+    const merged = __.mixin(
+      { a: loose({ b: 1 }), c: loose([1]) },
+      { a: null, c: 5 },
+    );
+
+    assert.deepStrictEqual(merged, { a: { b: 1 }, c: [1] });
+  });
+
+  it('merges by index into an array, and ignores any key that is not an index', () => {
+    const merged = __.mixin(anyFields({ list: [1, 2, 3], more: [1, 2, 3] }), {
+      list: { 1: 9, x: 1 },
+      more: [9],
+    });
+
+    assert.deepStrictEqual(merged, { list: [1, 9, 3], more: [9, 2, 3] });
+  });
+
+  it('merges an array into an object by its indexes as keys', () => {
+    const merged = __.mixin(anyFields({ a: { x: 1 } }), { a: [7, 8] });
+
+    assert.deepStrictEqual(merged, { a: { 0: 7, 1: 8, x: 1 } });
+  });
+
+  it('refuses a target that is not a plain object or an array', () => {
+    const messages = [
+      errorOf(() => __.mixin<number>(1, 2)),
+      errorOf(() => __.mixin(new Map(), {})),
+    ];
+
+    assert.deepStrictEqual(messages, [
+      'doublescore mixin needs a plain object or an array to merge into',
+      'doublescore copies only plain objects, arrays, dates and regular expressions',
+    ]);
+  });
+
+  it('keeps fields named __proto__ and constructor as data, and changes no prototype', () => {
+    const merged = __.mixin(
+      {},
+      { ['__proto__']: { polluted: true } },
+      { constructor: { prototype: { polluted: true } } },
+    );
+
+    assert.deepStrictEqual(
+      [
+        Object.getOwnPropertyDescriptor(merged, '__proto__')?.value,
+        Object.getOwnPropertyDescriptor(merged, 'constructor')?.value,
+        Reflect.getPrototypeOf(merged) === Object.prototype,
+        Reflect.has({}, 'polluted'),
       ],
-    },
-  ];
-
-  const theDefaultArray = [
-    'two',
-    undefined,
-    null,
-    null,
-    {
-      hi: null,
-    },
-  ];
-
-  // original should not be modified
-  it('should not modify original object', () => {
-    __.mixin(theDefaultObject, theObject);
-    assert.notDeepStrictEqual(theObject, theDefaultObject);
-
-    __(theDefaultObject).mixin(theObject);
-    assert.notDeepStrictEqual(theObject, theDefaultObject);
-  });
-  it('should not modify original array', () => {
-    __.mixin(theDefaultArray, theArray);
-    assert.notDeepStrictEqual(theArray, theDefaultArray);
-
-    __(theDefaultArray).mixin(theArray);
-    assert.notDeepStrictEqual(theArray, theDefaultArray);
-  });
-
-  // a new one
-  it('should return a new object', () => {
-    assert.notStrictEqual(__.mixin(theObject, {}), theObject);
-    assert.notStrictEqual(__(theObject).mixin({}), theObject);
-  });
-  it('should return a new array', () => {
-    assert.notStrictEqual(__.mixin(theArray, []), theArray);
-    assert.notStrictEqual(__(theArray).mixin([]), theArray);
-  });
-
-  // deep structure with empty default
-  it('should return the same deep structure with empty default object', () => {
-    assert.notStrictEqual(__.mixin({}, theObject), theObject);
-    assert.notStrictEqual(__({}).mixin(theObject), theObject);
-  });
-  it('should return the same deep structure with empty default array', () => {
-    assert.notStrictEqual(__.mixin([], theArray), theArray);
-    assert.notStrictEqual(__([]).mixin(theArray), theArray);
-  });
-
-  // deep structure with empty input
-  it('should return the same deep structure with empty input object', () => {
-    assert.deepStrictEqual(__.mixin(theObject, {}), theObject);
-    assert.deepStrictEqual(__(theObject).mixin({}), theObject);
-  });
-  it('should return the same deep structure with empty input array', () => {
-    assert.deepStrictEqual(__.mixin(theArray, []), theArray);
-    assert.deepStrictEqual(__(theArray).mixin([]), theArray);
-  });
-
-  // deep structure with undefined input
-  it('should return the same deep structure with undefined input object', () => {
-    assert.deepStrictEqual(__.mixin(theObject, undefined), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(undefined), theObject);
-  });
-  it('should return the same deep structure with undefined input array', () => {
-    assert.deepStrictEqual(__.mixin(theArray, undefined), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(undefined), theArray);
-  });
-
-  // deep structure with null input
-  it('should return the same deep structure with null input object', () => {
-    assert.deepStrictEqual(__.mixin(theObject, null), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(null), theObject);
-  });
-  it('should return the same deep structure with null input array', () => {
-    assert.deepStrictEqual(__.mixin(theArray, null), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(null), theArray);
-  });
-
-  // deep structure with initialized default
-  it('should return the same deep structure with initialized default object', () => {
-    // assert.deepStrictEqual( __.mixin( theDefaultObject, theObject ), theObject );
-    assert.deepStrictEqual(__(theDefaultObject).mixin(theObject), theObject);
-  });
-  it('should return the same deep structure with initialized default array', () => {
-    assert.deepStrictEqual(__.mixin(theDefaultArray, theArray), theArray);
-    assert.deepStrictEqual(__(theDefaultArray).mixin(theArray), theArray);
-  });
-
-  // mixin an object to an array
-  it('should mixin all integer fields from the object to the array', () => {
-    const theArrayFromObject = {
-      zero: 0,
-      one: 1,
-      two: 2,
-      '0': 0,
-      '1': 1,
-      '2': 2,
-      '3.0': 'three.zero',
-      '3': 3,
-      '4.1': 4,
-      '5.2': 5,
-      '6six': 6,
-      '7': 7,
-    };
-
-    const theDefaultArrayFromObject = [
-      'zero',
-      ['one'],
-      'two',
-      'three',
-      {
-        four: 4,
-      },
-    ];
-
-    const expectedArrayFromObject = [
-      0,
-      ['one'],
-      2,
-      3,
-      {
-        four: 4,
-      },
-    ];
-    expectedArrayFromObject[7] = 7;
-
-    assert.deepStrictEqual(
-      __.mixin(theDefaultArrayFromObject, theArrayFromObject),
-      expectedArrayFromObject,
-    );
-    assert.deepStrictEqual(
-      __(theDefaultArrayFromObject).mixin(theArrayFromObject),
-      expectedArrayFromObject,
+      [{ polluted: true }, { prototype: { polluted: true } }, true, false],
     );
   });
 
-  // mixin an array to an object
-  it('should mixin in an array to an object by converting the integer indexes in the array to string field names in the object', () => {
-    const theObjectFromArray = ['zero', 'one', 'two', 'three'];
-    theObjectFromArray[5] = 'five';
+  it('merges structures nested deeper than the call stack could hold', () => {
+    const depth = 100_000;
+    let target: Link = {};
+    let source: Link = { mark: 1 };
+    for (let level = 0; level < depth; level++) {
+      target = { next: target };
+      source = { next: source };
+    }
+    let deepest: Link = __.mixin(target, source);
+    for (let node = deepest.next; node !== undefined; node = node.next) {
+      deepest = node;
+    }
 
-    const theDefaultObjectFromArray = {
-      zero: 0,
-      one: 1,
-      two: 2,
-      0: 0,
-      1: 1,
-      2: 2,
-    };
-
-    const expectedObjectFromArray = {
-      0: 'zero',
-      1: 'one',
-      2: 'two',
-      3: 'three',
-      5: 'five',
-      zero: 0,
-      one: 1,
-      two: 2,
-    };
-
-    assert.deepStrictEqual(
-      __.mixin(theDefaultObjectFromArray, theObjectFromArray),
-      expectedObjectFromArray,
-    );
-    assert.deepStrictEqual(
-      __(theDefaultObjectFromArray).mixin(theObjectFromArray),
-      expectedObjectFromArray,
-    );
-  });
-
-  it('should mixin nested arrays to objects', () => {
-    const theInput = {
-      two: ['zero', 'one', 'two', 'three'],
-    };
-    theInput.two[5] = 'five';
-
-    const theDefault = {
-      zero: 0,
-      one: 1,
-      two: {
-        zero: 0,
-        one: 1,
-        two: 'two',
-        0: 0,
-        1: 1,
-        2: 2,
-      },
-      0: 0,
-      1: 1,
-      2: 2,
-    };
-
-    const expectedObject = {
-      0: 0,
-      1: 1,
-      2: 2,
-      zero: 0,
-      one: 1,
-      two: {
-        0: 'zero',
-        1: 'one',
-        2: 'two',
-        3: 'three',
-        5: 'five',
-        zero: 0,
-        one: 1,
-        two: 'two',
-      },
-    };
-
-    assert.deepStrictEqual(__.mixin(theDefault, theInput), expectedObject);
-    assert.deepStrictEqual(__(theDefault).mixin(theInput), expectedObject);
-  });
-
-  it('should mixin arrays over primitives', () => {
-    const theArray = [
-      'one',
-      'two',
-      {
-        three: 'four',
-      },
-      ['five'],
-    ];
-
-    assert.deepStrictEqual(__.mixin(true, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(false, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(1, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(-1, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(1.1, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(-1.1, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(0, theArray), theArray);
-    assert.deepStrictEqual(__.mixin(0.0, theArray), theArray);
-    assert.deepStrictEqual(__.mixin('string', theArray), theArray);
-    assert.deepStrictEqual(__.mixin('', theArray), theArray);
-
-    assert.deepStrictEqual(__(true).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(false).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(1).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(-1).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(1.1).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(-1.1).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(0).mixin(theArray), theArray);
-    assert.deepStrictEqual(__(0.0).mixin(theArray), theArray);
-    assert.deepStrictEqual(__('string').mixin(theArray), theArray);
-    assert.deepStrictEqual(__('').mixin(theArray), theArray);
-  });
-
-  it('should mixin objects over primitives', () => {
-    const theObject = {
-      one: 1,
-      two: 2,
-      three: {
-        four: 4,
-      },
-      five: ['six'],
-    };
-
-    assert.deepStrictEqual(__.mixin(true, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(false, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(1, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(-1, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(1.1, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(-1.1, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(0, theObject), theObject);
-    assert.deepStrictEqual(__.mixin(0.0, theObject), theObject);
-    assert.deepStrictEqual(__.mixin('string', theObject), theObject);
-    assert.deepStrictEqual(__.mixin('', theObject), theObject);
-
-    assert.deepStrictEqual(__(true).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(false).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(1).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(-1).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(1.1).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(-1.1).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(0).mixin(theObject), theObject);
-    assert.deepStrictEqual(__(0.0).mixin(theObject), theObject);
-    assert.deepStrictEqual(__('string').mixin(theObject), theObject);
-    assert.deepStrictEqual(__('').mixin(theObject), theObject);
-  });
-
-  it('should not mixin primitives over objects', () => {
-    const theObject = {
-      one: 1,
-      two: 2,
-      three: {
-        four: 4,
-      },
-      five: ['six'],
-    };
-
-    assert.deepStrictEqual(__.mixin(theObject, undefined), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, null), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, true), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, false), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, 1), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, -1), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, 1.1), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, -1.1), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, 0), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, 0.0), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, 'string'), theObject);
-    assert.deepStrictEqual(__.mixin(theObject, ''), theObject);
-
-    assert.deepStrictEqual(__(theObject).mixin(undefined), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(null), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(true), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(false), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(1), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(-1), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(1.1), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(-1.1), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(0), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(0.0), theObject);
-    assert.deepStrictEqual(__(theObject).mixin('string'), theObject);
-    assert.deepStrictEqual(__(theObject).mixin(''), theObject);
-  });
-
-  it('should not mixin primitives over arrays', () => {
-    const theArray = [
-      'one',
-      'two',
-      {
-        three: 'four',
-      },
-      ['five'],
-    ];
-
-    assert.deepStrictEqual(__.mixin(theArray, undefined), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, null), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, true), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, false), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, 1), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, -1), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, 1.1), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, -1.1), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, 0), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, 0.0), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, 'string'), theArray);
-    assert.deepStrictEqual(__.mixin(theArray, ''), theArray);
-
-    assert.deepStrictEqual(__(theArray).mixin(undefined), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(null), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(true), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(false), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(1), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(-1), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(1.1), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(-1.1), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(0), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(0.0), theArray);
-    assert.deepStrictEqual(__(theArray).mixin('string'), theArray);
-    assert.deepStrictEqual(__(theArray).mixin(''), theArray);
-  });
-
-  it('should not recurse beyond 100 levels', () => {
-    assert.throws(() => {
-      const mixinObject1: any = {};
-      const mixinObject2: any = {};
-      let ref1 = mixinObject1;
-      let ref2 = mixinObject2;
-
-      for (let i = 0; i < 300; i++) {
-        ref1.nesting = {};
-        ref1 = ref1.nesting;
-        ref2.nesting = {};
-        ref2 = ref2.nesting;
-      }
-
-      ref1.final = 'hi';
-      ref2.final = 'bye';
-
-      __.mixin(mixinObject1, mixinObject2);
-    });
-
-    assert.throws(() => {
-      const mixinObject1: any = {};
-      const mixinObject2: any = {};
-      let ref1 = mixinObject1;
-      let ref2 = mixinObject2;
-
-      for (let i = 0; i < 300; i++) {
-        ref1.nesting = {};
-        ref1 = ref1.nesting;
-        ref2.nesting = {};
-        ref2 = ref2.nesting;
-      }
-
-      ref1.final = 'hi';
-      ref2.final = 'bye';
-
-      __(mixinObject1).mixin(mixinObject2);
-    });
-  });
-});
-
-describe('mixin edge values', () => {
-  it('returns undefined when given nothing', () => {
-    assert.strictEqual(__.mixin(), undefined);
-  });
-
-  it('takes null from the source, and ignores undefined, for a field the target lacks', () => {
-    assert.deepStrictEqual(__.mixin({}, { a: null, b: undefined }), {
-      a: null,
-    });
+    assert.strictEqual(deepest.mark, 1);
   });
 });

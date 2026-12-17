@@ -11,6 +11,7 @@ describe('ESM entry', () => {
     assert.deepStrictEqual(
       [
         named.clone,
+        named.flatten,
         named.getType,
         named.isArray,
         named.isNumber,
@@ -21,6 +22,7 @@ describe('ESM entry', () => {
       ],
       [
         __.clone,
+        __.flatten,
         __.getType,
         __.isArray,
         __.isNumber,

@@ -2,6 +2,7 @@
 
 import __, {
   clone,
+  flatten,
   getType,
   isArray,
   isNumber,
@@ -9,17 +10,22 @@ import __, {
   iterate,
   mixin,
   timer,
+  type Path,
+  type TypeName,
+  type Value,
 } from 'doublescore';
 
-const merged = mixin({ a: 1 }, { b: 2 });
-const copy = clone([1, 2, 3]);
-const type: string = getType(1.5);
+const defaults = { port: 80, db: { host: 'localhost' } };
+const merged: typeof defaults = mixin(defaults, { port: 8080 });
+const copy: number[] = clone([1, 2, 3]);
+const type: TypeName = getType(1.5);
 const flags: boolean[] = [isArray([]), isNumber(1), isObject({})];
 const elapsed: number = timer()();
+const leaves: Value[] = flatten([1, [2, 3]]);
 
-iterate({ a: [1, 2] }, (value: number, path?: unknown[]) => {
-  console.error(value, path);
+iterate({ a: [1, 2] }, (leaf: Value, path: Path) => {
+  console.error(leaf, path);
 });
 
-const flat = __([[1], [2, 3]]).iterate.flatten();
-console.error(merged, copy, type, flags, elapsed, flat, __.mixin({}, {}));
+const wrapped: typeof defaults = __(defaults).mixin({ port: 1 });
+console.error(merged, copy, type, flags, elapsed, leaves, wrapped);

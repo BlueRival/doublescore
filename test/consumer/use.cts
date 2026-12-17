@@ -2,15 +2,16 @@
 
 import __ = require('doublescore');
 
-const merged = __.mixin({ a: 1 }, { b: 2 });
-const copy = __.clone([1, 2, 3]);
-const type: string = __.getType(1.5);
+const defaults = { port: 80, db: { host: 'localhost' } };
+const merged: typeof defaults = __.mixin(defaults, { port: 8080 });
+const copy: number[] = __.clone([1, 2, 3]);
+const type: __.TypeName = __.getType(1.5);
 const flags: boolean[] = [__.isArray([]), __.isNumber(1), __.isObject({})];
 const elapsed: number = __.timer()();
+const leaves: __.Value[] = __.flatten([1, [2, 3]]);
 
-__.iterate({ a: [1, 2] }, (value: number, path?: unknown[]) => {
-  console.error(value, path);
+__.iterate({ a: [1, 2] }, (leaf: __.Value, path: __.Path) => {
+  console.error(leaf, path);
 });
 
-const flat = __([[1], [2, 3]]).iterate.flatten();
-console.error(merged, copy, type, flags, elapsed, flat, __({}).isObject());
+console.error(merged, copy, type, flags, elapsed, leaves, __({}).isObject());

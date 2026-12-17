@@ -1,65 +1,56 @@
-import * as types from './types';
-import clone from './clone';
-import iterate from './iterate';
-import mixin from './mixin';
+import { clone } from './clone';
+import { flatten, iterate, type Path, type Visitor } from './iterate';
+import { mixin } from './mixin';
 import timer from './timer';
+import { getType, isArray, isNumber, isObject, type TypeName } from './types';
+import type { Value } from './walk';
 
-function DoubleScore(...args: any[]) {
-  const iterateWrapper = (iterator: (item: any, index?: any[]) => void) => {
-    return iterate.apply(iterate, args.concat(iterator));
-  };
+/** Each function of doublescore, applied to the value given to doublescore(). */
+interface Wrapped<T> {
+  readonly clone: () => T;
+  readonly flatten: () => Value[];
+  readonly getType: () => TypeName;
+  readonly isArray: () => boolean;
+  readonly isNumber: () => boolean;
+  readonly isObject: () => boolean;
+  readonly iterate: (visit: Visitor) => void;
+  readonly mixin: (...sources: readonly Partial<T>[]) => T;
+}
 
-  iterateWrapper.flatten = () => {
-    return iterate.flatten.apply(iterate, args);
-  };
-
+/** Each function of doublescore, applied to value. */
+function doublescore<T>(value: T): Wrapped<T> {
   return {
-    iterate: iterateWrapper,
-    clone: () => {
-      return clone(args[0]);
+    clone: () => clone(value),
+    flatten: () => flatten(value),
+    getType: () => getType(value),
+    isArray: () => isArray(value),
+    isNumber: () => isNumber(value),
+    isObject: () => isObject(value),
+    iterate: visit => {
+      iterate(value, visit);
     },
-    getType: () => {
-      return types.getType(args[0]);
-    },
-    isArray: () => {
-      return types.isArray(args[0]);
-    },
-    isNumber: () => {
-      return types.isNumber(args[0]);
-    },
-    isObject: () => {
-      return types.isObject(args[0]);
-    },
-    mixin: (...myArgs: any[]) => {
-      return mixin.apply({}, args.concat(myArgs));
-    },
+    mixin: (...sources) => mixin(value, ...sources),
   };
 }
 
-DoubleScore.clone = clone;
-DoubleScore.getType = types.getType;
-DoubleScore.isArray = types.isArray;
-DoubleScore.isNumber = types.isNumber;
-DoubleScore.isObject = types.isObject;
-DoubleScore.iterate = iterate;
-DoubleScore.mixin = mixin;
-DoubleScore.timer = timer;
+// The functions are members of doublescore too, as require('doublescore').clone and so on.
+// The compiler sees these assignments as the declaration of each member.
+doublescore.clone = clone;
+doublescore.flatten = flatten;
+doublescore.getType = getType;
+doublescore.isArray = isArray;
+doublescore.isNumber = isNumber;
+doublescore.isObject = isObject;
+doublescore.iterate = iterate;
+doublescore.mixin = mixin;
+doublescore.timer = timer;
 
-/**
- * We use this export syntax in combination with esModuleInterop: true.
- *
- * This allows for maintaining our interface that pre-dates the TypeScript for JS based consumers of this library.
- * Using export = results in compiled JS that looks like this:
- *
- * module.exports = DoubleScore;
- *
- * Whereas, this:
- *
- * export default DoubleScore;
- *
- * Results in this:
- *
- * exports.default = DoubleScore;
- *
- */
-export = DoubleScore;
+// A namespace of the same name adds the types to what require('doublescore') gives.
+// oxlint ignores nothing here: the namespace holds types only.
+declare namespace doublescore {
+  export type { Path, TypeName, Value, Visitor, Wrapped };
+}
+
+// `export =` makes module.exports the function itself, so require('doublescore') is the
+// function, as it was in version 1. index.mts gives the same function to import.
+export = doublescore;

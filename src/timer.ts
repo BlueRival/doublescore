@@ -1,22 +1,17 @@
-export default function timer() {
-  // account for overhead within this function, this may not be a good idea
+/**
+ * Starts a timer, and returns the function that reads it: the milliseconds since the timer
+ * started. Reading it with reset set to true also starts it again.
+ */
+export default function timer(): (reset?: boolean) => number {
+  // Counts from 1 ms after now, for the time this function itself takes.
   const offset = 1;
-
   let start = new Date().getTime() + offset;
-
-  return (reset?: boolean) => {
-    reset = !!reset;
-
-    let diff = new Date().getTime() - start;
-
-    if (diff < 0) {
-      diff = 0;
-    }
-
+  return (reset = false) => {
+    const now = new Date().getTime();
+    const elapsed = Math.max(0, now - start);
     if (reset) {
-      start = new Date().getTime() + offset;
+      start = now + offset;
     }
-
-    return diff;
+    return elapsed;
   };
 }
