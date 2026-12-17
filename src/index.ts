@@ -4,36 +4,35 @@ import iterate from './iterate';
 import mixin from './mixin';
 import timer from './timer';
 
-function DoubleScore( ...args: any[] ) {
-
-  const iterateWrapper = ( iterator: ( item: any, index?: any[] ) => void ) => {
-    return iterate.apply( iterate, args.concat( iterator ) );
+function DoubleScore(...args: any[]) {
+  const iterateWrapper = (iterator: (item: any, index?: any[]) => void) => {
+    return iterate.apply(iterate, args.concat(iterator));
   };
 
   iterateWrapper.flatten = () => {
-    return iterate.flatten.apply( iterate, args );
+    return iterate.flatten.apply(iterate, args);
   };
 
   return {
     iterate: iterateWrapper,
     clone: () => {
-      return clone( args[ 0 ] );
+      return clone(args[0]);
     },
     getType: () => {
-      return types.getType( args[ 0 ] );
+      return types.getType(args[0]);
     },
     isArray: () => {
-      return types.isArray( args[ 0 ] );
+      return types.isArray(args[0]);
     },
     isNumber: () => {
-      return types.isNumber( args[ 0 ] );
+      return types.isNumber(args[0]);
     },
     isObject: () => {
-      return types.isObject( args[ 0 ] );
+      return types.isObject(args[0]);
     },
-    mixin: ( ...myArgs: any[] ) => {
-      return mixin.apply( {}, args.concat( myArgs ) );
-    }
+    mixin: (...myArgs: any[]) => {
+      return mixin.apply({}, args.concat(myArgs));
+    },
   };
 }
 

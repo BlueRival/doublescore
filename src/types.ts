@@ -1,7 +1,7 @@
 'use strict';
 
 type TypeNames =
-  'null'
+  | 'null'
   | 'array'
   | 'date'
   | 'regex'
@@ -14,35 +14,38 @@ type TypeNames =
   | 'integer'
   | 'undefined';
 
-
-const isArray = ( arg: any ): boolean => {
-  return Array.isArray( arg );
+const isArray = (arg: any): boolean => {
+  return Array.isArray(arg);
 };
 
-const isNumber = ( arg: any ): boolean => {
-  return typeof arg === 'number' && !isNaN( arg );
+const isNumber = (arg: any): boolean => {
+  return typeof arg === 'number' && !isNaN(arg);
 };
 
-const isObject = ( arg: any ): boolean => {
-  return typeof arg === 'object' && !isArray( arg ) && !(arg instanceof Number) && arg !== null;
+const isObject = (arg: any): boolean => {
+  return (
+    typeof arg === 'object' &&
+    !isArray(arg) &&
+    !(arg instanceof Number) &&
+    arg !== null
+  );
 };
 
-const getType = ( arg: any ): TypeNames => {
-
+const getType = (arg: any): TypeNames => {
   // handle exceptions that typeof doesn't handle
-  if ( arg === null ) {
+  if (arg === null) {
     return 'null';
-  } else if ( arg === undefined ) {
+  } else if (arg === undefined) {
     return 'undefined';
-  } else if ( isArray( arg ) ) {
+  } else if (isArray(arg)) {
     return 'array';
-  } else if ( arg instanceof Date ) {
+  } else if (arg instanceof Date) {
     return 'date';
-  } else if ( arg instanceof RegExp ) {
+  } else if (arg instanceof RegExp) {
     return 'regex';
   }
 
-  if ( arg instanceof Number ) {
+  if (arg instanceof Number) {
     arg = <number>arg * 1; // TODO figure out why we do this
   }
 
@@ -51,26 +54,23 @@ const getType = ( arg: any ): TypeNames => {
   let type: TypeNames;
 
   // more resolution on numbers
-  if ( typeOfVal === 'number' ) {
-
-    if ( isNaN( arg ) ) {
+  if (typeOfVal === 'number') {
+    if (isNaN(arg)) {
       type = 'not-a-number';
-    } else if ( Infinity === arg ) {
+    } else if (Infinity === arg) {
       type = 'infinity';
-    } else if ( Math.ceil( arg ) > Math.floor( arg ) ) {
+    } else if (Math.ceil(arg) > Math.floor(arg)) {
       type = 'float';
     } else {
       type = 'integer';
     }
 
     return type;
-
-  } else if ( typeOfVal === 'bigint' ) {
+  } else if (typeOfVal === 'bigint') {
     return 'integer';
   } else {
     return <TypeNames>typeOfVal;
   }
-
 };
 
 export { isArray, isNumber, isObject, getType };
