@@ -2,6 +2,19 @@
 
 A natively (TypeScript native at least) written, no external dependency utility library.
 
+This branch, `main_v1`, keeps version 1. Version 2 is on `main`, and its README says how to use it. Install version 1
+with `npm install doublescore@latest-1`.
+
+# Contribute and release
+
+Work on version 1 with the Node.js version in `.nvmrc` (`nvm use`). Before a pull request, run `npm run lint`,
+`npm run typecheck` and `npm test`. `npm test` builds the package and runs the tests on the source and on the build.
+
+Open a pull request into `main_v1` and fill in every section of its template. The `change_scope:` line is `revision`
+or `minor`: a major change goes into `main`. The release bot sets the version in the branch. Merging the pull request
+tags that version, and the tag publishes it to npm under the tag `latest-1`, with a GitHub release that is not marked
+latest.
+
 # Version 1.0.0 Changes
 
 The native code for doublescore has moved to TypeScript. JavaScript libraries can still use this library as always. But, 

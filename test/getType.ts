@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import __ from '../index';
+type __ = typeof import( '../index' );
 
 export default function ( __: __ ) {
 
@@ -97,9 +97,7 @@ export default function ( __: __ ) {
     it( 'should handle objects from custom class new Class()', () => {
 
       class Class {
-        constructor() {
-          // NO-OP
-        }
+        public value = 1;
       }
 
       assert.strictEqual( __.getType( new Class() ), 'object' );

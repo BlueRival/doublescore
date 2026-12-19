@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import __ from '../index';
+type __ = typeof import( '../index' );
 
 export default function ( __: __ ) {
 
@@ -293,7 +293,7 @@ export default function ( __: __ ) {
 
     it( 'should mixin arrays over primitives', () => {
 
-      const theArray = [
+      const arrayOverPrimitives = [
         'one',
         'two',
         {
@@ -304,33 +304,33 @@ export default function ( __: __ ) {
         ]
       ];
 
-      assert.deepStrictEqual( __.mixin( true, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( false, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( 1, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( -1, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( 1.1, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( -1.1, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( 0, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( 0.0, theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( 'string', theArray ), theArray );
-      assert.deepStrictEqual( __.mixin( '', theArray ), theArray );
+      assert.deepStrictEqual( __.mixin( true, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( false, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 1, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( -1, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 1.1, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( -1.1, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 0, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 0.0, arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 'string', arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __.mixin( '', arrayOverPrimitives ), arrayOverPrimitives );
 
-      assert.deepStrictEqual( __( true ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( false ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( 1 ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( -1 ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( 1.1 ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( -1.1 ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( 0 ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( 0.0 ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( 'string' ).mixin( theArray ), theArray );
-      assert.deepStrictEqual( __( '' ).mixin( theArray ), theArray );
+      assert.deepStrictEqual( __( true ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( false ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( 1 ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( -1 ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( 1.1 ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( -1.1 ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( 0 ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( 0.0 ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( 'string' ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
+      assert.deepStrictEqual( __( '' ).mixin( arrayOverPrimitives ), arrayOverPrimitives );
 
     } );
 
     it( 'should mixin objects over primitives', () => {
 
-      const theObject = {
+      const objectOverPrimitives = {
         one: 1,
         two: 2,
         three: {
@@ -341,33 +341,33 @@ export default function ( __: __ ) {
         ]
       };
 
-      assert.deepStrictEqual( __.mixin( true, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( false, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( 1, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( -1, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( 1.1, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( -1.1, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( 0, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( 0.0, theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( 'string', theObject ), theObject );
-      assert.deepStrictEqual( __.mixin( '', theObject ), theObject );
+      assert.deepStrictEqual( __.mixin( true, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( false, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 1, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( -1, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 1.1, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( -1.1, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 0, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 0.0, objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( 'string', objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __.mixin( '', objectOverPrimitives ), objectOverPrimitives );
 
-      assert.deepStrictEqual( __( true ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( false ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( 1 ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( -1 ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( 1.1 ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( -1.1 ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( 0 ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( 0.0 ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( 'string' ).mixin( theObject ), theObject );
-      assert.deepStrictEqual( __( '' ).mixin( theObject ), theObject );
+      assert.deepStrictEqual( __( true ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( false ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( 1 ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( -1 ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( 1.1 ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( -1.1 ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( 0 ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( 0.0 ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( 'string' ).mixin( objectOverPrimitives ), objectOverPrimitives );
+      assert.deepStrictEqual( __( '' ).mixin( objectOverPrimitives ), objectOverPrimitives );
 
     } );
 
     it( 'should not mixin primitives over objects', () => {
 
-      const theObject = {
+      const objectOverArray = {
         one: 1,
         two: 2,
         three: {
@@ -378,37 +378,37 @@ export default function ( __: __ ) {
         ]
       };
 
-      assert.deepStrictEqual( __.mixin( theObject, undefined ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, null ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, true ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, false ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, 1 ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, -1 ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, 1.1 ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, -1.1 ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, 0 ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, 0.0 ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, 'string' ), theObject );
-      assert.deepStrictEqual( __.mixin( theObject, '' ), theObject );
+      assert.deepStrictEqual( __.mixin( objectOverArray, undefined ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, null ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, true ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, false ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, 1 ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, -1 ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, 1.1 ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, -1.1 ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, 0 ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, 0.0 ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, 'string' ), objectOverArray );
+      assert.deepStrictEqual( __.mixin( objectOverArray, '' ), objectOverArray );
 
-      assert.deepStrictEqual( __( theObject ).mixin( undefined ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( null ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( true ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( false ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( 1 ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( -1 ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( 1.1 ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( -1.1 ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( 0 ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( 0.0 ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( 'string' ), theObject );
-      assert.deepStrictEqual( __( theObject ).mixin( '' ), theObject );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( undefined ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( null ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( true ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( false ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( 1 ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( -1 ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( 1.1 ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( -1.1 ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( 0 ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( 0.0 ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( 'string' ), objectOverArray );
+      assert.deepStrictEqual( __( objectOverArray ).mixin( '' ), objectOverArray );
 
     } );
 
     it( 'should not mixin primitives over arrays', () => {
 
-      const theArray = [
+      const arrayOverObject = [
         'one',
         'two',
         {
@@ -419,31 +419,31 @@ export default function ( __: __ ) {
         ]
       ];
 
-      assert.deepStrictEqual( __.mixin( theArray, undefined ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, null ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, true ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, false ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, 1 ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, -1 ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, 1.1 ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, -1.1 ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, 0 ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, 0.0 ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, 'string' ), theArray );
-      assert.deepStrictEqual( __.mixin( theArray, '' ), theArray );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, undefined ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, null ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, true ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, false ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, 1 ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, -1 ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, 1.1 ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, -1.1 ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, 0 ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, 0.0 ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, 'string' ), arrayOverObject );
+      assert.deepStrictEqual( __.mixin( arrayOverObject, '' ), arrayOverObject );
 
-      assert.deepStrictEqual( __( theArray ).mixin( undefined ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( null ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( true ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( false ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( 1 ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( -1 ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( 1.1 ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( -1.1 ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( 0 ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( 0.0 ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( 'string' ), theArray );
-      assert.deepStrictEqual( __( theArray ).mixin( '' ), theArray );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( undefined ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( null ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( true ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( false ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( 1 ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( -1 ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( 1.1 ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( -1.1 ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( 0 ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( 0.0 ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( 'string' ), arrayOverObject );
+      assert.deepStrictEqual( __( arrayOverObject ).mixin( '' ), arrayOverObject );
 
     } );
 

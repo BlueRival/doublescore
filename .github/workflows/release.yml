@@ -1,0 +1,96 @@
+name: Release
+
+# A version tag on main_v1 publishes that version 1 release to npm, under the npm tag
+# latest-1, and creates the GitHub release. A tag push runs the copy of this file in the
+# tagged commit, so version 2 tags run main's copy. npm trusts this workflow file by name
+# (trusted publishing), so no npm token is stored anywhere.
+on:
+  push:
+    tags: ['v1.*']
+
+permissions:
+  contents: read
+
+# One release at a time, in the order the tags were made, shared with main's releases.
+concurrency:
+  group: release
+  queue: max
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # creates the GitHub release
+      id-token: write # proves to npm and to Sigstore which workflow is publishing
+      attestations: write # stores the build provenance of the package
+      pull-requests: read # the pull request that the tag merged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: The tag is the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Tag $TAG does not match the package version $version."
+            exit 1
+          fi
+      # Only a merged pull request into main_v1 is released: the tag must point at its merge
+      # commit.
+      - name: The tag is the merge of a pull request into main_v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          sha="$(git rev-parse HEAD)"
+          pr="$(gh api "repos/$REPO/commits/$sha/pulls" \
+            --jq ".[] | select(.merge_commit_sha == \"$sha\" and .base.ref == \"main_v1\") | .number" | head -n 1)"
+          if [ -z "$pr" ]; then
+            echo "::error::$sha is not the merge commit of a pull request into main_v1."
+            exit 1
+          fi
+          echo "$sha merged pull request #$pr into main_v1."
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Builds the package first: see "prepack" in package.json.
+      - run: npm pack
+      - name: Install the packed package and load it
+        run: sh test/real/load-package.sh doublescore-*.tgz
+      # Signs, with Sigstore, a statement of which workflow built the package from which
+      # commit (SLSA build provenance), and stores it with GitHub. Anyone can check it with
+      #   gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore
+      - name: Build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: doublescore-*.tgz
+      # npm gives a version the tag "latest" unless told otherwise, and "latest" belongs to
+      # version 2. npm refuses a tag that reads as a semver range, so "v1" cannot be used.
+      - name: Publish that package
+        run: npm publish --tag latest-1 ./doublescore-*.tgz
+      - name: npm shows the version
+        timeout-minutes: 15
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          until npm view "doublescore@$version" version --prefer-online >/dev/null 2>&1; do
+            sleep 15
+          done
+          echo "npm shows doublescore@$version."
+      # Not marked Latest on GitHub: the latest release is one of version 2.
+      - name: GitHub release, with the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --latest=false doublescore-*.tgz

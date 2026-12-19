@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "options": {
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "rules": {
+    "curly": "error",
+    "eqeqeq": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    // The library and its tests are named __.
+    "no-underscore-dangle": ["error", { "allow": ["__"] }],
+    // getType answers for objects made with new Number(); 1.x keeps the behavior it was
+    // published with.
+    "unicorn/no-instanceof-builtins": "off"
+  },
+  "ignorePatterns": ["dist", "coverage", "node_modules"]
+}

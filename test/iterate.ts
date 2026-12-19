@@ -1,56 +1,56 @@
 import * as assert from 'assert';
-import __ from '../index';
+type __ = typeof import( '../index' );
 
 export default function ( __: __ ) {
 
+  const iterateCheck = ( check: any, wrapper: any ) => {
+
+    let iteratorCallCount = 0; // counts how many times the iterator was called
+    const iteratorCallValues = check.output; // all the expected values passed to the iterator
+
+    const iterator = ( value: any, index: any ) => {
+
+      // if the iterator is called, there should be more values expected
+      assert.ok( iteratorCallCount < iteratorCallValues.length );
+
+      // make sure the index passed back is the expected one
+      assert.strictEqual( JSON.stringify( index, null, 4 ), JSON.stringify( iteratorCallValues[ iteratorCallCount ].index, null, 4 ) );
+
+      // make sure the value passed back is the expected one
+      assert.strictEqual( JSON.stringify( value, null, 4 ), JSON.stringify( iteratorCallValues[ iteratorCallCount ].value, null, 4 ) );
+
+      // increment to look for the next value, if any
+      iteratorCallCount++;
+
+    };
+
+    // run iterator
+    if ( wrapper ) {
+      __.apply( __, check.input ).iterate( iterator );
+    } else {
+      // push test iterator function onto values to check
+      check.input.push( iterator );
+      __.iterate.apply( __, check.input );
+      // remove the test iterator
+      check.input.pop();
+    }
+
+    // make sure all expected values were output
+    assert.ok( iteratorCallCount >= iteratorCallValues.length );
+
+  };
+
+  const iterateChecks = ( checks: any ) => {
+
+    for ( let i = 0; i < checks.length; i++ ) {
+      iterateCheck( checks[ i ], true );
+      iterateCheck( checks[ i ], false );
+    }
+
+  };
+
+
   describe( 'iterate', () => {
-
-    const iterateCheck = ( check: any, wrapper: any ) => {
-
-      let iteratorCallCount = 0; // counts how many times the iterator was called
-      const iteratorCallValues = check.output; // all the expected values passed to the iterator
-
-      const iterator = ( value: any, index: any ) => {
-
-        // if the iterator is called, there should be more values expected
-        assert.ok( iteratorCallCount < iteratorCallValues.length );
-
-        // make sure the index passed back is the expected one
-        assert.strictEqual( JSON.stringify( index, null, 4 ), JSON.stringify( iteratorCallValues[ iteratorCallCount ].index, null, 4 ) );
-
-        // make sure the value passed back is the expected one
-        assert.strictEqual( JSON.stringify( value, null, 4 ), JSON.stringify( iteratorCallValues[ iteratorCallCount ].value, null, 4 ) );
-
-        // increment to look for the next value, if any
-        iteratorCallCount++;
-
-      };
-
-      // run iterator
-      if ( wrapper ) {
-        __.apply( __, check.input ).iterate( iterator );
-      } else {
-        // push test iterator function onto values to check
-        check.input.push( iterator );
-        __.iterate.apply( __, check.input );
-        // remove the test iterator
-        check.input.pop();
-      }
-
-      // make sure all expected values were output
-      assert.ok( iteratorCallCount >= iteratorCallValues.length );
-
-    };
-
-    const iterateChecks = ( checks: any ) => {
-
-      // tslint:disable-next-line:prefer-for-of
-      for ( let i = 0; i < checks.length; i++ ) {
-        iterateCheck( checks[ i ], true );
-        iterateCheck( checks[ i ], false );
-      }
-
-    };
 
     it( 'should loop recursively through an arbitrary set of nested arrays, objects and scalar values', () => {
 
