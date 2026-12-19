@@ -218,24 +218,29 @@ workflow built it, from which commit. To check that a package was built by the r
    - `change_scope: revision` for a fix, or a change users do not notice. 2.1.4 becomes 2.1.5.
    - `change_scope: minor` for a new feature that keeps existing code working. 2.1.4 becomes 2.2.0.
    - `change_scope: major` for a change that can break existing code. 2.1.4 becomes 3.0.0.
-2. The release bot adds a commit to the branch that sets that version in `package.json` and `package-lock.json`. Do
-   not set the version by hand. In a pull request from a fork the bot cannot push, so there the author sets it, and
-   a check says which version it must be.
-3. Lint and the type checks run on the latest LTS version of Node.js, and the tests on each supported version. The
+2. The description has a section `## Change log`: a list with one item for each thing a user of doublescore would
+   notice. A change with nothing for users has one item that starts with `Internal:`. A description without the
+   section, or with an empty one, fails the Version check.
+3. The release bot adds a commit to the branch that sets that version in `package.json` and `package-lock.json`, and
+   writes the items under that version into `CHANGELOG.md` and into `site/pages/overview/history.md`, the release
+   history of the project's page. Do not set the version or edit those two files by hand. In a pull request from a
+   fork the bot cannot push, so there the author sets the version and writes both files, and a check says which
+   version it must be.
+4. Lint and the type checks run on the latest LTS version of Node.js, and the tests on each supported version. The
    package is built and packed once, as it is published, then installed and loaded with `require` and with `import`
    on each supported version, on Linux (x86 and arm64). Every check has to pass before the merge: lint, the type
    checks, the tests, the real runs, CodeQL, the dependency review and npm audit. The last job of CI writes into the
    summary of the run how long the run took, against the limit in `.github/test-time.json`.
-4. The release bot approves the pull request and merges it as soon as the required checks pass. A draft waits until it
+5. The release bot approves the pull request and merges it as soon as the required checks pass. A draft waits until it
    is marked ready. A pull request from a fork is merged by a maintainer through the Merge workflow: Actions, Merge,
    Run workflow, or `gh workflow run merge.yml -f pull_request=<number>`.
-5. Merging tags the commit `v<version>`, and the tag publishes the package to npm and creates the GitHub release.
+6. Merging tags the commit `v<version>`, and the tag publishes the package to npm and creates the GitHub release.
    Releases run one at a time, in the order of their tags. A release that fails is run again by hand: Actions,
    Release, Run workflow, or `gh workflow run release.yml -f tag=v<version>`.
-6. Every other open pull request is rebuilt on the new `main` and gets its next version.
+7. Every other open pull request is rebuilt on the new `main` and gets its next version.
 
-A pull request from Dependabot needs no scope line. It counts as a revision, and it is merged and released by itself
-once every check passes.
+A pull request from Dependabot needs no scope line and no change log. It counts as a revision, its one change log
+item is `Internal:` and its title, and it is merged and released by itself once every check passes.
 
 ## Security
 
