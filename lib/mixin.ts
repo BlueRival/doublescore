@@ -7,14 +7,22 @@ let mixinDepth = 0;
 export default function mixin( ...args: any[] ): any {
 
   if ( args.length < 1 ) {
-    mixinDepth = 0;
     return undefined;
   }
 
+  // The counter goes back down when this call ends, also when it throws.
   mixinDepth++;
+  try {
+    return mixinLevel( args );
+  } finally {
+    mixinDepth--;
+  }
+
+}
+
+function mixinLevel( args: any[] ): any {
 
   if ( mixinDepth >= 100 ) {
-    mixinDepth = 0;
     throw new Error( 'max mixin depth of 100 reached' );
   }
 
@@ -127,8 +135,6 @@ export default function mixin( ...args: any[] ): any {
     }
 
   }
-
-  mixinDepth--;
 
   return target;
 

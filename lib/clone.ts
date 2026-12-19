@@ -5,10 +5,19 @@ import { isArray, isObject } from './types';
 let cloneDepth = 0;
 const clone = ( arg: object | Date | any[] | string | number | boolean | null ) => {
 
+  // The counter goes back down when this call ends, also when it throws.
   cloneDepth++;
+  try {
+    return cloneLevel( arg );
+  } finally {
+    cloneDepth--;
+  }
+
+};
+
+function cloneLevel( arg: object | Date | any[] | string | number | boolean | null ): any {
 
   if ( cloneDepth >= 100 ) {
-    cloneDepth = 0;
     throw new Error( 'max clone depth of 100 reached' );
   }
 
@@ -40,10 +49,8 @@ const clone = ( arg: object | Date | any[] | string | number | boolean | null ) 
     target = arg;
   }
 
-  cloneDepth--;
-
   return target;
 
-};
+}
 
 export default clone;

@@ -14,10 +14,10 @@ export default defineConfig({
       // when a run measures more.
       thresholds: {
         autoUpdate: true,
-        lines: 98.67,
+        lines: 99.34,
         branches: 94.04,
         functions: 100,
-        statements: 98.69,
+        statements: 99.35,
       },
     },
   },
