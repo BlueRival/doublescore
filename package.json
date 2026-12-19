@@ -19,6 +19,7 @@
     "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json && node lint/must-not-compile.mts",
     "test-watch": "vitest",
     "test": "vitest run --coverage",
+    "test:real": "rm -rf .real doublescore-*.tgz && npm pack --silent && sh test/real/install-package.sh doublescore-*.tgz && node .real/load.cjs && node .real/load.mjs && node test/real/examples.mts .real",
     "prepack": "npm run build",
     "prepare": "husky"
   },

@@ -1,9 +1,11 @@
 name: Real runs
 
 # Packs doublescore as it is published, installs that package, and loads it the way its
-# users do, with require and with import. The package is built once, on the latest LTS
-# version of Node.js, which .nvmrc names. It is then loaded on each Node.js version that
-# Node.js still supports, on Linux (x86 and arm64) and on macOS (Apple silicon and Intel).
+# users do, with require and with import. Then it runs each example of the project's page,
+# https://bluerival.com/oss/doublescore, with that package: see test/real/examples.mts.
+# The package is built once, on the latest LTS version of Node.js, which .nvmrc names. It
+# is then loaded on each Node.js version that Node.js still supports, on Linux (x86 and
+# arm64) and on macOS (Apple silicon and Intel).
 # Other workflows call this one.
 on:
   workflow_call:
@@ -95,3 +97,6 @@ jobs:
         run: node .real/load.cjs
       - name: Load it with import
         run: node .real/load.mjs
+      # Each javascript example of the project's page must print what it shows.
+      - name: Run the examples of bluerival.com/oss/doublescore
+        run: node test/real/examples.mts .real

@@ -6,7 +6,7 @@ mixin puts one set of nested values on top of another and returns the result as 
 
 ### Copy
 
-clone copies nested data all the way down, and it copies dates too.
+clone copies nested data all the way down, and it copies dates and regular expressions too.
 
 ### Visit every value
 
