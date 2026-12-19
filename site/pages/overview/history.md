@@ -1,3 +1,7 @@
+## 2.0.1 - 2026-12-19
+
+- Internal: the release bot writes `CHANGELOG.md` and the release history of the project's page.
+
 ## 2.0.0 - 2026-12-17
 
 - Rewritten in strict TypeScript: each function returns the type of its input, and `mixin()` checks each source against the target.
