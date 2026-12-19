@@ -193,13 +193,25 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
 - The source is TypeScript, in `src`. `npm run build` compiles it into `dist`, which is what the package publishes.
   `dist` is not in git. The scripts in `bin`, `lint` and `.github/scripts` are TypeScript too, and Node.js runs them
   as they are.
-- Run `npm run lint`, `npm run typecheck`, `npm run typecheck:package` and `npm test` before you open the pull request.
+- Run `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm test` and `npm run test:real` before you
+  open the pull request.
 - Add tests with your change. `npm test` fails when coverage drops below its limits, which are set in
   `vitest.config.mts`. `test/unit/properties.test.ts` checks properties of the functions on generated data.
 - `npm run typecheck:package` builds the package and checks its types as a user sees them, with the files in
   `test/consumer`: one loads doublescore with `require`, one with `import`. `test/consumer/misuse` holds wrong uses,
   each marked `// does not compile:`, and `lint/must-not-compile.mts` fails unless the compiler reports an error on
   exactly those lines.
+- `npm run test:real` packs the package as it is published, installs it the way a user does, and loads it with
+  `require` and with `import`. Then it runs each example of the home page: see the next point. CI does the same on
+  each supported version of Node.js.
+- `site` is the folder of doublescore's home page, https://bluerival.com/oss/doublescore. The website copies it from
+  `main` once a day, and the release asks the website to copy it at once. The website's repository describes its
+  format, in `docs/oss-project-page.md`. Each `javascript` code block in `site/pages/overview/examples` is a program
+  that `npm run test:real` runs with the packed package and no other package. The lines of a block that start with
+  `// ` are what it must print, and it must print nothing else. So an example that fails, or shows output it does not
+  print, fails the real run.
+- `CHANGELOG.md` and `site/pages/overview/history.md` list the releases. Only the release bot writes them: see
+  "Releases" below. Do not edit them by hand.
 - No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. `npm run lint`
   fails on each of them, and on any comment that switches a lint rule or the type check off. A rule changes only in
   `.oxlintrc.json` or `tsconfig.json`.
@@ -235,7 +247,8 @@ workflow built it, from which commit. To check that a package was built by the r
    is marked ready. A pull request from a fork is merged by a maintainer through the Merge workflow: Actions, Merge,
    Run workflow, or `gh workflow run merge.yml -f pull_request=<number>`.
 6. Merging tags the commit `v<version>`, and the tag publishes the package to npm and creates the GitHub release.
-   Releases run one at a time, in the order of their tags. A release that fails is run again by hand: Actions,
+   Then the release bot asks bluerival.com to deploy, so the home page shows the new version within minutes. If that
+   signal fails, the release still passes, and the website's daily deploy catches up. Releases run one at a time, in the order of their tags. A release that fails is run again by hand: Actions,
    Release, Run workflow, or `gh workflow run release.yml -f tag=v<version>`.
 7. Every other open pull request is rebuilt on the new `main` and gets its next version.
 
