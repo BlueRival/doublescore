@@ -132,6 +132,45 @@ describe('a release script that reads no repository, run as a command', () => {
     assert.match(ran.stderr, /^VERSION or LATEST is not valid:\n {2}LATEST: /u);
   });
 
+  it('release-source names the pull request a release tag merged into main', () => {
+    const sha = 'a'.repeat(40);
+    const ran = run('release-source.mts', [], {
+      cwd: ANYWHERE,
+      environment: {
+        TAG: 'v2.0.1',
+        SHA: sha,
+        PULLS: JSON.stringify([{ number: 12, mergeCommit: sha, base: 'main' }]),
+        STATUSES: '{"main":"behind"}',
+      },
+    });
+
+    assert.deepEqual(ran, {
+      status: 0,
+      stdout: 'v2.0.1 is the merge commit of pull request #12 into main.\n',
+      stderr: '',
+    });
+  });
+
+  it('release-source fails, and releases nothing, for a commit that merged no pull request', () => {
+    const ran = run('release-source.mts', [], {
+      cwd: ANYWHERE,
+      environment: {
+        TAG: 'v2.0.1',
+        SHA: 'a'.repeat(40),
+        PULLS: '[]',
+        STATUSES: '{}',
+      },
+    });
+
+    assert.deepEqual(ran, {
+      status: 1,
+      stdout: '',
+      stderr:
+        `v2.0.1 (${'a'.repeat(40)}) is not the merge commit of a pull request into main or ` +
+        'main_v2. Nothing is released.\n',
+    });
+  });
+
   it('release-order passes when the version below is on npm', () => {
     const ran = run('release-order.mts', [], {
       cwd: ANYWHERE,

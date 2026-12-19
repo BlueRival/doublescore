@@ -323,6 +323,65 @@ export function unpublishedPredecessor(
   return below === '0.0.0' || published.includes(below) ? undefined : below;
 }
 
+/** A pull request that a commit belongs to, as GitHub lists it for the commit. */
+export interface CommitPullRequest {
+  readonly number: number;
+  /** The commit that merging the pull request made; null while it is not merged. */
+  readonly mergeCommit: string | null;
+  /** The branch the pull request goes into. */
+  readonly base: string;
+}
+
+/** The pull request a release tag merged, and the branch it merged into. */
+export interface ReleasedPullRequest {
+  readonly number: number;
+  readonly base: string;
+}
+
+// How a commit relates to a branch that holds it, as GitHub's compare of branch...commit
+// reports it: behind the tip, or the tip itself.
+const IN_BRANCH: ReadonlySet<string> = new Set(['behind', 'identical']);
+
+/** A release tag, its commit, and what GitHub knows about that commit. */
+export interface ReleaseSource {
+  readonly tag: string;
+  readonly sha: string;
+  /** The pull requests GitHub lists for the commit. */
+  readonly pulls: readonly CommitPullRequest[];
+  /**
+   * For each branch that exists, how `sha` relates to it, as GitHub's compare of
+   * branch...sha reports it.
+   */
+  readonly statuses: ReadonlyMap<string, string>;
+}
+
+/**
+ * The pull request whose merge commit the tag's commit is, when it went into main, or into
+ * main_v<major> for a tag of that major, and that branch still holds the commit. Only such
+ * a commit is a release. Undefined when the commit is not such a merge commit.
+ */
+export function releasedPullRequest(
+  source: ReleaseSource,
+): ReleasedPullRequest | undefined {
+  const { tag, sha, pulls, statuses } = source;
+  const version = tag.startsWith('v')
+    ? versionSchema.safeParse(tag.slice(1))
+    : undefined;
+  if (version === undefined || !version.success) {
+    throw new Error(`tag "${tag}" is not vX.Y.Z`);
+  }
+  const bases = new Set(['main', `main_v${String(version.data[0])}`]);
+  const merged = pulls.find(
+    pull =>
+      pull.mergeCommit === sha &&
+      bases.has(pull.base) &&
+      IN_BRANCH.has(statuses.get(pull.base) ?? ''),
+  );
+  return merged === undefined
+    ? undefined
+    : { number: merged.number, base: merged.base };
+}
+
 // The major version a dependency range allows: the first number in it. A range without a
 // number, such as a tag or an address, stands for itself.
 function majorOf(range: string): string {
