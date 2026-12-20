@@ -1,3 +1,7 @@
+## 2.0.20 - 2026-12-20
+
+- Internal: `.github/metrics.json` records the lint problems, the known vulnerabilities and the Scorecard score.
+
 ## 2.0.19 - 2026-12-20
 
 - Internal: each release reports its time from the merge to npm against a limit in `.github/metrics.json`.
