@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'vitest';
@@ -320,6 +320,29 @@ describe('a release script that reads no repository, run as a command', () => {
   });
 });
 
+// What a test run leaves in coverage/: vitest's coverage summary and its JSON report.
+function writeTestRun(repo: string, branches: number, tests: number): void {
+  mkdirSync(join(repo, 'coverage'), { recursive: true });
+  const total = {
+    lines: { pct: 100 },
+    branches: { pct: branches },
+    functions: { pct: 100 },
+    statements: { pct: 100 },
+  };
+  write(repo, 'coverage/coverage-summary.json', JSON.stringify({ total }));
+  const assertionResults = Array.from({ length: tests }, () => ({
+    duration: 1500,
+  }));
+  write(
+    repo,
+    'coverage/tests.json',
+    JSON.stringify({
+      numTotalTests: tests,
+      testResults: [{ assertionResults }],
+    }),
+  );
+}
+
 describe('a release script that reads a repository, run as a command', () => {
   let repo = '';
 
@@ -371,5 +394,71 @@ describe('a release script that reads a repository, run as a command', () => {
     });
 
     assert.deepEqual(ran, { status: 0, stdout: 'left\n', stderr: '' });
+  });
+
+  it('metrics write records what the test run measured in .github/metrics.json', () => {
+    mkdirSync(join(repo, '.github'));
+    writeTestRun(repo, 99.5, 2);
+
+    const ran = run('metrics.mts', ['write'], { cwd: repo, environment: {} });
+
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(repo, '.github/metrics.json'), 'utf8')),
+      {
+        coverage: {
+          lines: 100,
+          branches: 99.5,
+          functions: 100,
+          statements: 100,
+        },
+        tests: 2,
+        testSeconds: 3,
+      },
+    );
+  });
+
+  it('metrics check passes when the file matches the test run', () => {
+    mkdirSync(join(repo, '.github'));
+    writeTestRun(repo, 99.5, 2);
+    run('metrics.mts', ['write'], { cwd: repo, environment: {} });
+
+    const ran = run('metrics.mts', ['check'], { cwd: repo, environment: {} });
+
+    assert.deepEqual(ran, {
+      status: 0,
+      stdout:
+        '::notice::2 tests took 3 seconds here; .github/metrics.json records 2 tests in 3 seconds.\n',
+      stderr: '',
+    });
+  });
+
+  it('metrics check fails and names coverage the file no longer matches', () => {
+    mkdirSync(join(repo, '.github'));
+    writeTestRun(repo, 99.5, 2);
+    run('metrics.mts', ['write'], { cwd: repo, environment: {} });
+    writeTestRun(repo, 100, 3);
+
+    const ran = run('metrics.mts', ['check'], { cwd: repo, environment: {} });
+
+    assert.equal(ran.status, 1);
+    assert.equal(
+      ran.stdout,
+      [
+        '::error::Branch coverage changed from 99.5 to 100 percent. Run npm run metrics and commit .github/metrics.json.',
+        '::notice::3 tests took 4.5 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('metrics fails on a word other than write or check', () => {
+    const ran = run('metrics.mts', ['show'], { cwd: repo, environment: {} });
+
+    assert.deepEqual(ran, {
+      status: 1,
+      stdout: '',
+      stderr: 'Usage: node .github/scripts/metrics.mts write|check\n',
+    });
   });
 });

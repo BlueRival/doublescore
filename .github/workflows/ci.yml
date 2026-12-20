@@ -114,6 +114,9 @@ jobs:
       - if: env.LATEST_LTS == 'true'
         run: npm run typecheck
       - run: npm test
+      # .github/metrics.json must hold the coverage this run measured.
+      - if: matrix.latest_lts
+        run: node .github/scripts/metrics.mts check
       # Builds the package, then checks its types as a user of the package sees them.
       - if: env.LATEST_LTS == 'true'
         run: npm run typecheck:package

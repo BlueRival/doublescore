@@ -2,7 +2,7 @@
   "name": "doublescore",
   "description": "Copies, merges and walks plain data, nested as deep as you like, with each function returning the type it is given.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/doublescore.git"
@@ -21,7 +21,8 @@
     "test": "vitest run --coverage",
     "test:real": "rm -rf .real doublescore-*.tgz && npm pack --silent && sh test/real/install-package.sh doublescore-*.tgz && node .real/load.cjs && node .real/load.mjs && node test/real/examples.mts .real",
     "prepack": "npm run build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "metrics": "npm test && node .github/scripts/metrics.mts write"
   },
   "keywords": [
     "object",

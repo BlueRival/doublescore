@@ -1,3 +1,7 @@
+## 2.0.6 - 2026-12-20
+
+- Internal: `.github/metrics.json` records coverage, test count and test time; `npm run metrics` writes it.
+
 ## 2.0.5 - 2026-12-20
 
 - Internal: the home page's paragraphs stay within the website's limit of 260 characters, and a test checks it.
