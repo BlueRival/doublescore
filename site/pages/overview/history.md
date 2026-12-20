@@ -1,3 +1,7 @@
+## 2.0.23 - 2026-12-20
+
+- Internal: Bump github/codeql-action/init from 4.39.3 to 4.39.7
+
 ## 2.0.22 - 2026-12-20
 
 - Internal: Add the release queue beside the automatic merge.
