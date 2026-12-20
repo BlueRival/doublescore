@@ -1,3 +1,7 @@
+## 2.0.4 - 2026-12-20
+
+- Internal: CI runs on macOS only for pull requests that are ready to merge.
+
 ## 2.0.3 - 2026-12-20
 
 - Internal: a release publishes only the merge commit of a pull request into main or main_v<major>.
