@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.23 - 2026-12-20
+
+- Internal: Merge only through the release queue, after an admin's approval.
+
 ## 2.0.22 - 2026-12-20
 
 - Internal: Add the release queue beside the automatic merge.
