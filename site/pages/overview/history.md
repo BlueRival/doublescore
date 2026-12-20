@@ -1,3 +1,7 @@
+## 2.0.26 - 2026-12-20
+
+- Internal: Record the Scorecard score of 9.6.
+
 ## 2.0.25 - 2026-12-20
 
 - Internal: Upgrade the test tool fast-check to 5.
