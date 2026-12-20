@@ -1,3 +1,7 @@
+## 2.0.9 - 2026-12-20
+
+- Internal: contributing guide, code of conduct, issue forms and Dependabot configuration.
+
 ## 2.0.8 - 2026-12-20
 
 - CI checks again that `.github/metrics.json` holds the coverage it measured.
