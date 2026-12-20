@@ -95,7 +95,10 @@ jobs:
       - if: env.LATEST_LTS == 'true'
         run: npm run typecheck
       - run: npm test
-      # .github/metrics.json must hold the coverage this run measured.
+      # .github/metrics.json must hold the coverage this run measured, and the package must
+      # be no larger than the file records. Packing builds the package first (prepack).
+      - if: env.LATEST_LTS == 'true'
+        run: npm pack --dry-run --json > coverage/pack.json
       - if: env.LATEST_LTS == 'true'
         run: node .github/scripts/metrics.mts check
       # Builds the package, then checks its types as a user of the package sees them.

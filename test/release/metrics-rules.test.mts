@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   measuredMetrics,
+  packageBytes,
+  packageSize,
   staleCoverage,
   testReport,
   type Metrics,
@@ -86,5 +88,45 @@ describe('testReport', () => {
       testReport(RECORDED, { ...RECORDED, tests: 280, testSeconds: 11.3 }),
       '280 tests took 11.3 seconds here; .github/metrics.json records 273 tests in 9.6 seconds.',
     );
+  });
+});
+
+describe('packageSize', () => {
+  it('fails a package larger than the file records, with both sizes', () => {
+    assert.deepEqual(packageSize(13626, 13700), {
+      fails: true,
+      text: "The package grew from 13626 to 13700 bytes. A larger package needs the maintainer's approval: state both sizes in the pull request and record the new size with npm run metrics.",
+    });
+  });
+
+  it('passes a package of the recorded size', () => {
+    assert.deepEqual(packageSize(13626, 13626), {
+      fails: false,
+      text: 'The package is 13626 bytes, as .github/metrics.json records.',
+    });
+  });
+
+  it('passes a smaller package, and says the bar can move down', () => {
+    assert.deepEqual(packageSize(13626, 13000), {
+      fails: false,
+      text: 'The package is 13000 bytes; .github/metrics.json records 13626. Run npm run metrics and commit .github/metrics.json.',
+    });
+  });
+});
+
+describe('packageBytes', () => {
+  it('adds up the files of the package, without package.json', () => {
+    assert.equal(
+      packageBytes([
+        { path: 'README.md', size: 100 },
+        { path: 'package.json', size: 2351 },
+        { path: 'dist/index.js', size: 20 },
+      ]),
+      120,
+    );
+  });
+
+  it('counts a package with no files as 0 bytes', () => {
+    assert.equal(packageBytes([]), 0);
   });
 });
