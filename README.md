@@ -196,9 +196,11 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
 - Run `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm run metrics` and `npm run test:real`
   before you open the pull request.
 - Add tests with your change. `test/unit/properties.test.ts` checks properties of the functions on generated data.
-- `.github/metrics.json` records the coverage, the test count, the test time, and the limit on the release time. `npm test` fails when coverage drops
-  below the coverage recorded there. Run `npm run metrics` after a change to the tests: it runs them and records what
-  they measured. CI fails when the file does not hold the coverage it measures.
+- `.github/metrics.json` records the coverage, the test count, the test time, the limit on the release time, the lint
+  problems, the known vulnerabilities in the dependencies, and the OpenSSF Scorecard score. `npm test` fails when
+  coverage drops below the coverage recorded there. Run `npm run metrics` after a change: it runs the tests, the linter,
+  `npm audit` and a Scorecard lookup, and records what they measured. CI fails when the file does not hold the coverage
+  it measures.
 - `npm run typecheck:package` builds the package and checks its types as a user sees them, with the files in
   `test/consumer`: one loads doublescore with `require`, one with `import`. `test/consumer/misuse` holds wrong uses,
   each marked `// does not compile:`, and `lint/must-not-compile.mts` fails unless the compiler reports an error on
