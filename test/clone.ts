@@ -1,5 +1,9 @@
 import * as assert from 'assert';
-import __ from '../index';
+type __ = typeof import( '../index' );
+
+const theFunction = () => {
+  return 'hello';
+};
 
 export default function ( __: __ ) {
 
@@ -136,10 +140,6 @@ export default function ( __: __ ) {
     } );
 
     describe( 'everything else', () => {
-
-      const theFunction = () => {
-        return 'hello';
-      };
 
       it( 'should be === of original', () => {
         assert.strictEqual( __.clone( theFunction ), theFunction );

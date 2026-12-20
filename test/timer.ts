@@ -1,97 +1,53 @@
-import * as async from 'async';
 import * as assert from 'assert';
-import __ from '../index';
+type __ = typeof import( '../index' );
 
+// The timer reads the clock of Date. A fake clock makes each reading exact, so no test waits
+// for time to pass. The timer starts counting 1 ms after it is created or reset.
 export default function ( __: __ ) {
 
   describe( 'timer', () => {
 
-    it( 'should measure time delta with <= 0.5% error', ( done ) => {
-
-      const timer = __.timer();
-
-      async.times( 100, ( i: number, done: ( err?: Error ) => void ) => {
-
-        const timeout = 50 + i * 5;
-        setTimeout( () => {
-
-          const delta = timer();
-          const error = Math.abs( delta - timeout );
-          const errorRate = error / timeout;
-
-          try {
-            assert.ok( errorRate <= 0.5 );
-            done();
-          } catch ( e ) {
-            done( e );
-          }
-
-        }, timeout );
-
-      }, done );
-
+    beforeEach( () => {
+      vi.useFakeTimers( { now: new Date( '2026-01-15T09:00:00.000Z' ) } );
     } );
 
-    it( 'should take intervals with <= 0.5% error per interval', ( done ) => {
-
-      const timer = __.timer();
-      let total = 0;
-      async.timesSeries( 10, ( i: number, done: ( err?: Error ) => void ) => {
-
-        // count from 1;
-        i++;
-
-        const timeout = 50;
-
-        setTimeout( () => {
-
-          total += timeout;
-
-          const delta = timer();
-
-          const error = Math.abs( delta - total );
-          const errorRate = error / timeout;
-
-          try {
-            assert.ok( errorRate <= (i * 0.5) );
-            done();
-          } catch ( e ) {
-            done( e );
-          }
-
-        }, timeout );
-
-      }, done );
-
+    afterEach( () => {
+      vi.useRealTimers();
     } );
 
-    it( 'should reset intervals with <= 0.5% error per interval', ( done ) => {
-
+    it( 'returns 0 when read before any time has passed', () => {
       const timer = __.timer();
-      async.timesSeries( 10, ( i: number, done: ( err?: Error ) => void ) => {
 
-        const timeout = 50;
+      assert.strictEqual( timer(), 0 );
+    } );
 
-        setTimeout( () => {
+    it( 'returns the time since it started', () => {
+      const timer = __.timer();
+      vi.advanceTimersByTime( 100 );
 
-          // -1 to account for async framework
-          const delta = timer( true ) - 1;
+      assert.strictEqual( timer(), 99 );
+    } );
 
-          const error = Math.abs( delta - timeout );
-          const errorRate = error / timeout;
+    it( 'keeps counting from the start across readings', () => {
+      const timer = __.timer();
+      const readings: number[] = [];
+      for ( let i = 0; i < 3; i++ ) {
+        vi.advanceTimersByTime( 50 );
+        readings.push( timer() );
+      }
 
-          try {
-            assert.ok( errorRate <= 0.5 );
+      assert.deepStrictEqual( readings, [ 49, 99, 149 ] );
+    } );
 
-            done();
-          } catch ( e ) {
-            done( e );
-          }
+    it( 'starts again from the reading when reset', () => {
+      const timer = __.timer();
+      const readings: number[] = [];
+      for ( let i = 0; i < 3; i++ ) {
+        vi.advanceTimersByTime( 50 );
+        readings.push( timer( true ) );
+      }
 
-        }, timeout );
-
-      }, done );
-
+      assert.deepStrictEqual( readings, [ 49, 49, 49 ] );
     } );
 
   } );

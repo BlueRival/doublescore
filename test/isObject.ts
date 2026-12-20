@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import __ from '../index';
+type __ = typeof import( '../index' );
 
 export default function ( __: __ ) {
 

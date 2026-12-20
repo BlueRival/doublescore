@@ -44,3 +44,8 @@ oauth.config
 *.iml
 .vscode/settings.json
 etc
+
+# Build and test output #
+###########################
+coverage
+*.tgz
