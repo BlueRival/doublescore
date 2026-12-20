@@ -144,7 +144,9 @@ console.log(
 
 ### timer and wait {#timer}
 
-timer starts a clock and returns a function that gives the milliseconds since the start. Pass true to start the clock again. It still returns the time up to that moment. The example checks only that at least the time waited has passed, give or take the clock's 1 ms steps. wait returns a promise that resolves after the milliseconds you give it.
+timer starts a clock and returns a function that gives the milliseconds since the start. Pass true to start the clock again. It still returns the time up to that moment.
+
+wait returns a promise that resolves after the milliseconds you give it. The example checks only that at least the time waited has passed, give or take the clock's 1 ms steps.
 
 ```javascript Example of timer and wait
 import { timer, wait } from 'doublescore';
