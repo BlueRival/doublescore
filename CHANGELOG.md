@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.7 - 2026-12-20
+
+- Internal: procedures for developing and releasing doublescore, in `.agents/`.
+
 ## 2.0.6 - 2026-12-20
 
 - Internal: `.github/metrics.json` records coverage, test count and test time; `npm run metrics` writes it.
