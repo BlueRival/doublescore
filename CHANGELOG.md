@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.14 - 2026-12-20
+
+- Internal: Bump prettier from 3.10.2 to 3.10.3
+
 ## 2.0.13 - 2026-12-20
 
 - Internal: Bump oxlint from 1.95.0 to 1.98.0
