@@ -1,3 +1,7 @@
+## 2.0.25 - 2026-12-20
+
+- Internal: Upgrade the test tool fast-check to 5.
+
 ## 2.0.24 - 2026-12-20
 
 - Internal: Update the CodeQL action steps together, to v4.39.7.
