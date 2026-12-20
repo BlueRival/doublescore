@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.21 - 2026-12-20
+
+- Changed: CI records the size of the published package and fails when it grows.
+
 ## 2.0.20 - 2026-12-20
 
 - Internal: `.github/metrics.json` records the lint problems, the known vulnerabilities and the Scorecard score.
