@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.19 - 2026-12-20
+
+- Internal: each release reports its time from the merge to npm against a limit in `.github/metrics.json`.
+
 ## 2.0.18 - 2026-12-20
 
 - Internal: the test time limit is 6 minutes.

@@ -5,6 +5,7 @@
     "functions": 100,
     "statements": 100
   },
-  "tests": 318,
-  "testSeconds": 11.8
+  "tests": 321,
+  "testSeconds": 12.5,
+  "releaseMinutes": 20
 }

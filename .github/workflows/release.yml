@@ -266,6 +266,22 @@ jobs:
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --latest="$LATEST" \
             doublescore-*.tgz doublescore-*.tgz.sigstore.json doublescore-*.tgz.intoto.jsonl
+      # The release time ratchet: from the merge commit to the time npm gives for the version,
+      # against the limit in .github/metrics.json. Over the limit, or not measured, is a
+      # warning and never a failure: the package is already published.
+      - name: Time from the merge to npm
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if ! MERGED="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .commit.committer.date)" ||
+            ! PUBLISHED="$(npm view doublescore time --json --prefer-online | jq -er --arg v "$version" '.[$v]')"; then
+            echo "::warning::Release time not measured: GitHub or npm did not return the times."
+            exit 0
+          fi
+          export MERGED PUBLISHED
+          node .github/scripts/release-time.mts || echo "::warning::Release time not measured."
 
   # The release is on npm. Ask bluerival.com to deploy, so its pages show this version now and
   # not at the next daily deploy. Only a signal is sent: the website reads site/ itself.

@@ -1,7 +1,9 @@
-// The health numbers of the tests, kept in .github/metrics.json: coverage, how many tests
-// there are, and how long they take. vitest.config.mts reads the coverage from the file as
-// its limits, so coverage that falls fails npm test. These rules say what a test run
-// measured, and which numbers of the file no longer match it.
+// The health numbers kept in .github/metrics.json: coverage, how many tests there are, how
+// long they take, and the limit on the time from a merge to npm. vitest.config.mts reads the
+// coverage from the file as its limits, so coverage that falls fails npm test. These rules
+// say what a test run measured, and which numbers of the file no longer match it.
+
+import { z } from 'zod';
 
 export const METRICS_FILE = '.github/metrics.json';
 
@@ -24,6 +26,31 @@ export interface Metrics {
   /** Every test's own time added up, in seconds, on the machine that measured it. */
   readonly testSeconds: number;
 }
+
+/** What the file holds: the numbers of the tests, and the release time limit. */
+export interface MetricsFile extends Metrics {
+  /** The limit on the minutes from the merge of a pull request to its version on npm. */
+  readonly releaseMinutes: number;
+}
+
+const MAX_TESTS = 1_000_000;
+const MAX_SECONDS = 1_000_000;
+const MAX_MINUTES = 100_000;
+
+const percent = z.number().min(0).max(100);
+
+/** The schema of the file. */
+export const metricsFileSchema = z.object({
+  coverage: z.object({
+    lines: percent,
+    branches: percent,
+    functions: percent,
+    statements: percent,
+  }),
+  tests: z.number().int().min(0).max(MAX_TESTS),
+  testSeconds: z.number().min(0).max(MAX_SECONDS),
+  releaseMinutes: z.number().int().min(1).max(MAX_MINUTES),
+});
 
 /** The part of vitest's coverage summary (coverage-summary.json) the rules read. */
 export interface CoverageSummary {
