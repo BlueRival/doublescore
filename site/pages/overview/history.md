@@ -1,3 +1,7 @@
+## 2.0.3 - 2026-12-20
+
+- Internal: a release publishes only the merge commit of a pull request into main or main_v<major>.
+
 ## 2.0.2 - 2026-12-20
 
 - Fixed: the examples on https://bluerival.com/oss/doublescore show version 2, and each one is run before every release. change_scope: revision
