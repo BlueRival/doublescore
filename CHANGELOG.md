@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.24 - 2026-12-20
+
+- Internal: Update the CodeQL action steps together, to v4.39.7.
+
 ## 2.0.23 - 2026-12-20
 
 - Internal: Merge only through the release queue, after an admin's approval.
