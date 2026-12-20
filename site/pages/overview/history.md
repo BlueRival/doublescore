@@ -1,0 +1,47 @@
+## 2.0.1 - 2026-12-20
+
+- Internal: the release bot writes `CHANGELOG.md` and the release history of the project's page.
+
+## 2.0.0 - 2026-12-17
+
+- Rewritten in strict TypeScript: each function returns the type of its input, and `mixin()` checks each source against the target.
+- Named exports and an ES module entry: `import { clone } from 'doublescore'`. `require('doublescore')` works as before.
+- New: `wait(ms)`, a promise that resolves after `ms` milliseconds.
+- `iterate(value, visit)` walks one value, and the path starts inside it. `flatten()` replaces `iterate.flatten()`.
+- `clone()` copies regular expressions and objects with no prototype, and throws a TypeError for an instance of a class, a Map, a Set or any other object that is not plain data.
+- `mixin()` throws a TypeError when the target is not a plain object or an array.
+- Any depth works. A circular structure throws a TypeError that says it is circular.
+- `getType(-Infinity)` is `'infinity'`.
+- Needs Node.js 22.18.0 or newer.
+
+## 1.0.2 - 2022-06-24
+
+## 1.0.1 - 2022-06-24
+
+## 1.0.0 - 2019-08-08
+
+## 0.3.7 - 2016-06-30
+
+## 0.3.5 - 2016-05-01
+
+## 0.3.4 - 2016-05-01
+
+## 0.3.3 - 2016-05-01
+
+## 0.3.2 - 2016-05-01
+
+## 0.3.1 - 2016-01-28
+
+## 0.3.0 - 2016-01-28
+
+## 0.2.1 - 2016-01-27
+
+## 0.2.0 - 2016-01-27
+
+## 0.1.0 - 2016-01-08
+
+## 0.0.3 - 2014-06-27
+
+## 0.0.2 - 2014-04-30
+
+## 0.0.1 - 2014-04-30
