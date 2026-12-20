@@ -1,3 +1,7 @@
+## 2.0.18 - 2026-12-20
+
+- Internal: the test time limit is 6 minutes.
+
 ## 2.0.17 - 2026-12-20
 
 - Internal: Bump @types/node from 26.6.11 to 26.6.12
