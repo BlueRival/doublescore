@@ -3,7 +3,7 @@
 1. Take or open the issue, then make a branch from `main` named `<issue number>-<short name>`.
 2. Write the test first, in `test/unit/<function>.test.ts`, and see it fail. Add a property to
    `test/unit/properties.test.ts` when the function takes arbitrary data.
-3. Change the code in `src`. The rules in README "Contribute" hold: no `any`, no `unknown`, no type assertion, no `!`
+3. Change the code in `src`. The rules in CONTRIBUTING.md "Build and test" hold: no `any`, no `unknown`, no type assertion, no `!`
    after a value, and no function that calls itself. Walk nested data with an explicit stack, as `src/walk.ts` does.
 4. A change to a public type: add a use to `test/consumer/use.cts` and `test/consumer/use.mts`, and a wrong use that
    must not compile to `test/consumer/misuse/misuse.mts`, marked `// does not compile:`.

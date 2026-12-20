@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   highestVersion,
-  holdsRelease,
-  majorRuntimeUpdates,
   nextVersion,
   parseManifest,
   parseScope,
@@ -14,7 +12,6 @@ import {
   unpublishedPredecessor,
   withRelease,
   type CommitPullRequest,
-  type Manifest,
   type ReleaseSource,
 } from '../../.github/scripts/release-rules.mts';
 
@@ -137,19 +134,8 @@ describe('highestVersion', () => {
   });
 });
 
-// A package.json as it is on disk: what the rules read, and more.
-interface PackageFile {
-  readonly version?: string;
-  readonly dependencies?: Readonly<Record<string, string>>;
-  readonly devDependencies?: Readonly<Record<string, string>>;
-}
-
-function manifest(file: PackageFile): Manifest {
-  return parseManifest(JSON.stringify({ version: '1.0.0', ...file }));
-}
-
 describe('parseManifest', () => {
-  it('reads the version and the runtime dependencies, and lets the rest pass', () => {
+  it('reads the version, and lets the rest pass', () => {
     const text = JSON.stringify({
       name: 'sample',
       version: '1.2.3',
@@ -157,10 +143,7 @@ describe('parseManifest', () => {
       devDependencies: { two: '2.0.0' },
     });
 
-    assert.deepEqual(parseManifest(text), {
-      version: '1.2.3',
-      dependencies: { one: '^1.0.0' },
-    });
+    assert.deepEqual(parseManifest(text), { version: '1.2.3' });
   });
 
   it('refuses a package.json without a version', () => {
@@ -169,55 +152,6 @@ describe('parseManifest', () => {
         'package.json is not valid:\n' +
         '  version: Invalid input: expected string, received undefined',
     });
-  });
-});
-
-describe('majorRuntimeUpdates', () => {
-  const base: PackageFile = {
-    dependencies: { async: '^3.2.6', doublescore: '^1.0.2' },
-    devDependencies: { vitest: '^3.1.3' },
-  };
-
-  it('names a runtime dependency whose major version changes', () => {
-    const head = {
-      ...base,
-      dependencies: { async: '^4.0.0', doublescore: '^1.0.2' },
-    };
-
-    assert.deepEqual(majorRuntimeUpdates(manifest(base), manifest(head)), [
-      'async',
-    ]);
-  });
-
-  it('names a runtime dependency that is added or removed', () => {
-    const head = { ...base, dependencies: { async: '^3.2.6', other: '1.0.0' } };
-
-    assert.deepEqual(majorRuntimeUpdates(manifest(base), manifest(head)), [
-      'doublescore',
-      'other',
-    ]);
-  });
-
-  it('names nothing for a minor or revision update of a runtime dependency', () => {
-    const head = {
-      ...base,
-      dependencies: { async: '^3.9.0', doublescore: '~1.0.3' },
-    };
-
-    assert.deepEqual(majorRuntimeUpdates(manifest(base), manifest(head)), []);
-  });
-
-  it('names nothing for any update of a development dependency', () => {
-    const head = {
-      ...base,
-      devDependencies: { vitest: '^9.0.0', eslint: '^10.0.0' },
-    };
-
-    assert.deepEqual(majorRuntimeUpdates(manifest(base), manifest(head)), []);
-  });
-
-  it('reads a package without runtime dependencies', () => {
-    assert.deepEqual(majorRuntimeUpdates(manifest({}), manifest({})), []);
   });
 });
 
@@ -416,26 +350,6 @@ describe('withRelease', () => {
   });
 });
 
-describe('holdsRelease', () => {
-  const text =
-    '# Change log\n\n## 1.3.0 - 2026-01-02\n\n- Added: a.\n- Fixed: b.\n\n## 1.2.3 - 2025-12-01\n\n- Fixed: c.\n';
-
-  it('is true for the newest release with the same entries, on any day', () => {
-    assert.equal(holdsRelease(text, '1.3.0', ['Added: a.', 'Fixed: b.']), true);
-  });
-
-  it.each([
-    ['another version', '1.3.1', ['Added: a.', 'Fixed: b.']],
-    ['an older release', '1.2.3', ['Fixed: c.']],
-    ['other entries', '1.3.0', ['Added: a.']],
-  ])('is false for %s', (_what, version, entries) => {
-    assert.equal(holdsRelease(text, version, entries), false);
-  });
-
-  it('is false for a text without a release', () => {
-    assert.equal(holdsRelease('# Change log\n', '1.3.0', ['Added: a.']), false);
-  });
-});
 describe('releasedPullRequest', () => {
   const SHA = 'a'.repeat(40);
   const OTHER = 'b'.repeat(40);

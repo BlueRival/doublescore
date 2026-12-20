@@ -5,11 +5,11 @@
     "functions": 100,
     "statements": 100
   },
-  "tests": 339,
+  "tests": 320,
   "testSeconds": 12.5,
   "releaseMinutes": 20,
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "scorecard": 9.4,
-  "packageBytes": 41213
+  "packageBytes": 34603
 }

@@ -1,16 +1,17 @@
 # Release
 
-README "Releases" describes the whole process. The points below are what a maintainer does by hand.
+CONTRIBUTING.md, under "Releases", describes the whole process. The points below are what a maintainer does by hand.
 
-- Every merged pull request is released. Marking a draft ready lets the release bot approve and merge it once every
-  required check passes.
-- Release one pull request at a time. After a merge, the bot rebuilds every other open pull request on the new
-  `main` and gives it the next version. Wait for that before marking the next one ready.
-- A pull request from a fork: the bot cannot push to it, so the author sets the version and writes `CHANGELOG.md` and
-  `site/pages/overview/history.md`, as the Version check says. A maintainer merges it with
-  `gh workflow run merge.yml -f pull_request=<number>`.
-- A Dependabot pull request needs no scope line and no change log. It merges and releases itself once every check
-  passes.
+- Every merged pull request is released. A pull request enters the release queue only when an admin approves its
+  head commit: an approving review, the label `release` on the admin's own pull request, or
+  `gh workflow run release-queue.yml -f pull_request=<number>`. The queue merges one pull request at a time, so
+  several may be approved at once.
+- A push after the approval ends the turn. Approve the new head again.
+- When the queue says a branch does not apply on `main`: rebase it on `main`, push, and approve it again.
+- A pull request from a fork: the queue pushes it, with its version commit, to `fork/<number>`, merges that, and
+  closes the fork's pull request with a link.
+- A Dependabot pull request needs no scope line and no change log, and it waits for an admin's approval like any
+  other.
 - A release that failed: fix the cause, then `gh workflow run release.yml -f tag=v<version>`. Never make a new tag
   for the same version.
 - After a release, check: `npm view doublescore version`, the GitHub release with the package attached, and
