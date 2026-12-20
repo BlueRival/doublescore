@@ -1,3 +1,7 @@
+## 2.0.12 - 2026-12-20
+
+- Internal: Bump ossf/scorecard-action from 2.5.0 to 2.6.0
+
 ## 2.0.11 - 2026-12-20
 
 - Internal: Bump actions/dependency-review-action from 5.0.0 to 5.0.1
