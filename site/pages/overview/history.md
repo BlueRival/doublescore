@@ -1,3 +1,7 @@
+## 2.0.16 - 2026-12-20
+
+- CI tests on Linux x64 only, which makes each release faster.
+
 ## 2.0.15 - 2026-12-20
 
 - Internal: the pre-commit hook runs the linter too.
