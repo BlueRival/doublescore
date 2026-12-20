@@ -1,9 +1,12 @@
-// Makes a pull request branch hold the version that follows the version of its target
-// branch, and that version's entries in the change log, as a commit of its own. It commits
-// and never pushes, so the caller decides when the result is published.
+// Makes the checked out pull request branch ready to merge: it puts the branch on top of
+// its target branch as it is now, without the version commits it held, and adds one commit
+// last that sets the version that follows the version of the target, and writes that
+// version's entries into the change logs. The release queue runs it right before the merge,
+// one pull request at a time. It commits and never pushes, so the caller decides when the
+// result is published. It resets the working tree, so run it in a clean clone.
 //
-//   node set-version.mts <scope>           set the version (needs BOT_NAME and BOT_EMAIL)
-//   node set-version.mts --check <scope>   only fail when the branch holds another version
+//   node set-version.mts <scope>             set the version (needs BOT_NAME and BOT_EMAIL)
+//   node set-version.mts --preview <scope>   only print the version a merge now would get
 //
 // BASE_REF names the target branch as this clone knows it. BODY is the description of the
 // pull request: its section "## Change log" lists the entries. DEFAULT_ENTRY is the entry
@@ -25,29 +28,40 @@ import {
 } from './git.mts';
 import {
   highestVersion,
-  holdsRelease,
   nextVersion,
   parseManifest,
   parseScope,
   readChangeLog,
-  releaseSection,
   withRelease,
   type Release,
   type Scope,
 } from './release-rules.mts';
 import { parseWith } from './parse.mts';
+import { rebuildBranch } from './rebuild-branch.mts';
 
 const PACKAGE_FILES = ['package.json', 'package-lock.json'];
 
-// The two files that list the releases, newest first, and what each starts with. They hold
-// the same entries: CHANGELOG.md for a reader of the repository, and the release history of
-// the project's page on the website. Only this script writes them.
+// The two files that list the releases, newest first, what each starts with, and the
+// folder a branch must have for the file to belong to it. They hold the same entries:
+// CHANGELOG.md for a reader of the repository, and the release history of the project's
+// page on the website, which a branch without the website folder does not have. Only this
+// script writes them.
 const CHANGE_LOGS = [
-  { file: 'CHANGELOG.md', start: '# Change log\n' },
-  { file: 'site/pages/overview/history.md', start: '' },
+  { file: 'CHANGELOG.md', start: '# Change log\n', folder: '.' },
+  { file: 'site/pages/overview/history.md', start: '', folder: 'site' },
 ] as const;
 
-const FILES = [...PACKAGE_FILES, ...CHANGE_LOGS.map(each => each.file)];
+type ChangeLog = (typeof CHANGE_LOGS)[number];
+
+// The change logs that belong to the checked out branch.
+function changeLogsOf(repo: string): readonly ChangeLog[] {
+  return CHANGE_LOGS.filter(({ folder }) => existsSync(join(repo, folder)));
+}
+
+// The files the commit of the version holds in the checked out branch.
+function filesOf(repo: string): readonly string[] {
+  return [...PACKAGE_FILES, ...changeLogsOf(repo).map(each => each.file)];
+}
 
 // Generous: longer than a description is, and longer than an entry is.
 const MAX_BODY_LENGTH = 100_000;
@@ -60,7 +74,7 @@ const changeLogEnvironmentSchema = z.object({
   DEFAULT_ENTRY: z.string().max(MAX_ENTRY_LENGTH).default(''),
 });
 
-const USAGE = 'usage: set-version.mts [--check] <revision|minor|major>';
+const USAGE = 'usage: set-version.mts [--preview] <revision|minor|major>';
 
 /**
  * What setVersion works on: a repository, its target branch, the scope, the bot, the change
@@ -104,11 +118,6 @@ export function wantedVersion(
   return nextVersion(baseVersion(repo, baseRef), scope);
 }
 
-function currentVersion(repo: string): string {
-  return parseManifest(readFileSync(join(repo, 'package.json'), 'utf8'))
-    .version;
-}
-
 // Writes the version into both package files. npm owns their format, so npm writes them.
 function writeVersion(repo: string, version: string): void {
   const options = [
@@ -128,10 +137,10 @@ function changeLogText(repo: string, file: string, start: string): string {
   return existsSync(path) ? readFileSync(path, 'utf8') : start;
 }
 
-// Writes the release into both change logs, as their newest release. A change log the
-// branch does not have yet is started.
+// Writes the release into the change logs of the branch, as their newest release. A change
+// log the branch does not have yet is started.
 function writeChangeLogs(repo: string, release: Release): void {
-  for (const { file, start } of CHANGE_LOGS) {
+  for (const { file, start } of changeLogsOf(repo)) {
     const path = join(repo, file);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, withRelease(changeLogText(repo, file, start), release));
@@ -154,8 +163,9 @@ export function setVersion({
   const version = wantedVersion(repo, baseRef, scope);
   writeVersion(repo, version);
   writeChangeLogs(repo, { version, date: today, entries });
-  git(repo, ['add', ...FILES]);
-  if (gitSucceeds(repo, ['diff', '--cached', '--quiet', '--', ...FILES])) {
+  const files = filesOf(repo);
+  git(repo, ['add', ...files]);
+  if (gitSucceeds(repo, ['diff', '--cached', '--quiet', '--', ...files])) {
     return { version, committed: false };
   }
   // Two -m options make the trailer its own paragraph, which is where git looks for one.
@@ -164,56 +174,38 @@ export function setVersion({
     repo,
     ['-c', 'commit.gpgsign=false', 'commit', '-q', '--no-verify']
       .concat(['-m', `Set version to ${version}`, '-m', 'Version-Commit: true'])
-      .concat(['--', ...FILES]),
+      .concat(['--', ...files]),
     author,
   );
   return { version, committed: true };
 }
 
-// Fails when a change log does not hold the release as its newest one, and shows it.
-function checkChangeLogs(
-  repo: string,
-  version: string,
-  entries: readonly string[],
-): void {
-  for (const { file, start } of CHANGE_LOGS) {
-    if (!holdsRelease(changeLogText(repo, file, start), version, entries)) {
-      const section = releaseSection({
-        version,
-        date: '<yyyy-mm-dd>',
-        entries,
-      });
-      throw new Error(
-        `${file} must hold this as its newest release, under the day of the change:\n${section}`,
-      );
-    }
-  }
+// Whether the commit holds the same files as HEAD, and sits on top of the target branch.
+function sameAs(repo: string, commit: string, baseRef: string): boolean {
+  return (
+    gitSucceeds(repo, ['diff', '--quiet', commit, 'HEAD']) &&
+    gitSucceeds(repo, ['merge-base', '--is-ancestor', baseRef, commit])
+  );
 }
 
-/** What checkVersion checks a branch against. */
-interface Wanted {
-  readonly baseRef: string;
-  readonly scope: Scope;
-  readonly entries: readonly string[];
-}
-
-// Fails when the branch holds another version than the one it must hold, or when its
-// change logs do not hold that release.
-function checkVersion(
-  repo: string,
-  { baseRef, scope, entries }: Wanted,
-): string {
-  const wanted = wantedVersion(repo, baseRef, scope);
-  const have = currentVersion(repo);
-  if (have !== wanted) {
-    throw new Error(
-      `package.json and package-lock.json must hold version ${wanted} ` +
-        `(change_scope is ${scope}); the branch holds ${have}. ` +
-        `Run: npm version ${wanted} --no-git-tag-version`,
-    );
+// Puts the checked out branch on its target without its version commits, then sets the
+// version. A branch that held the same result already is left as it was, so a run that
+// changes nothing pushes nothing.
+function rebuildAndSet(change: VersionChange): string {
+  const { repo, baseRef, bot } = change;
+  const branch = git(repo, ['symbolic-ref', '--short', 'HEAD']);
+  const old = git(repo, ['rev-parse', 'HEAD']);
+  const rebuilt = rebuildBranch({ repo, branch, onto: baseRef, bot });
+  if (rebuilt.status === 'needs hands') {
+    return `needs hands: ${rebuilt.reason}`;
   }
-  checkChangeLogs(repo, wanted, entries);
-  return `version: ${wanted}`;
+  git(repo, ['reset', '-q', '--hard', branch]);
+  const { version } = setVersion(change);
+  if (sameAs(repo, old, baseRef)) {
+    git(repo, ['reset', '-q', '--hard', old]);
+    return `version: ${version} (unchanged)`;
+  }
+  return `version: ${version} (committed)`;
 }
 
 // The scope the command line names.
@@ -253,17 +245,16 @@ export function main(
 ): string {
   const [first, second] = args;
   const baseRef = baseRefOf(environment);
-  if (first === '--check') {
+  if (first === '--preview') {
     const scope = scopeOf(second);
-    const entries = entriesOf(environment);
-    return checkVersion(repo, { baseRef, scope, entries });
+    entriesOf(environment);
+    return `version: ${wantedVersion(repo, baseRef, scope)}`;
   }
   const scope = scopeOf(first);
   const bot = botOf(environment);
   const entries = entriesOf(environment);
   const today = now.toISOString().slice(0, 10);
-  const result = setVersion({ repo, baseRef, scope, bot, entries, today });
-  return `version: ${result.version} (${result.committed ? 'committed' : 'unchanged'})`;
+  return rebuildAndSet({ repo, baseRef, scope, bot, entries, today });
 }
 
 if (import.meta.main) {

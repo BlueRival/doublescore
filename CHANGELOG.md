@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.22 - 2026-12-20
+
+- Internal: Add the release queue beside the automatic merge.
+
 ## 2.0.21 - 2026-12-20
 
 - Changed: CI records the size of the published package and fails when it grows.

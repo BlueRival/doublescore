@@ -93,6 +93,7 @@ jobs:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           BOT_NAME: ${{ steps.bot.outputs.app-slug }}[bot]
           HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          OLD: ${{ github.event.pull_request.head.sha }}
         run: |
           bot_id="$(gh api "/users/$BOT_NAME" --jq .id)"
           export BOT_EMAIL="$bot_id+$BOT_NAME@users.noreply.github.com"
@@ -100,8 +101,14 @@ jobs:
           echo "$result"
           case "$result" in
             *"(committed)")
-              # This push starts the checks again on the commit that will be merged.
-              git push origin "HEAD:refs/heads/$HEAD_BRANCH"
+              # The branch is now on top of the target, so the push replaces it. The lease
+              # fails when someone pushed since this run started. This push starts the checks
+              # again on the commit that will be merged.
+              git push --force-with-lease="refs/heads/$HEAD_BRANCH:$OLD" origin "HEAD:refs/heads/$HEAD_BRANCH"
+              ;;
+            "needs hands: "*)
+              echo "::error::The branch does not apply on the target: rebase it and push."
+              exit 1
               ;;
           esac
       # A dependency update needs no person, except a major update of a runtime dependency.
@@ -121,10 +128,11 @@ jobs:
             echo "::notice::Not merged automatically: this is a major update of $held."
             gh pr merge --disable-auto "$PULL_REQUEST"
           fi
-      # The bot cannot push to a fork. There the author sets the version, and this checks it.
-      - name: Check the version of a fork
+      # The bot cannot push to a fork. There this checks the change log entries, and the
+      # release queue sets the version.
+      - name: Check the change log entries of a fork
         if: ${{ !steps.bot.outputs.token }}
-        run: node .github/scripts/set-version.mts --check "$SCOPE"
+        run: node .github/scripts/set-version.mts --preview "$SCOPE"
 
   # The bot approves and merges every pull request from a branch of this repository: only a
   # maintainer can push one. A draft waits until it is marked ready.
