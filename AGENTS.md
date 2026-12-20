@@ -2,7 +2,7 @@
 
 Home page: https://bluerival.com/oss/doublescore. The `homepage` field of `package.json` and the README link to it.
 
-README.md says how to work on this repository and how a change is released: see "Contribute" and "Releases" there.
+CONTRIBUTING.md says how to work on this repository and how a change is released: see "Build and test" and "Releases" there.
 
 ## Commands
 
@@ -23,7 +23,9 @@ README.md says how to work on this repository and how a change is released: see 
   them from the `## Change log` section.
 - `site` is the folder of the home page. Its examples run in `npm run test:real`, and a change to what a function
   does updates them in the same pull request.
-- A merged pull request is a release on npm. Open pull requests as drafts; marking one ready releases it.
+- A merged pull request is a release on npm. A pull request merges only through the release queue, after an admin
+  approves its head commit: an approving review, or the label `release` on the admin's own pull request. An agent
+  never approves or labels a pull request it did not get the admin's go-ahead for.
 
 ## Procedures
 

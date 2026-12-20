@@ -8,12 +8,46 @@ Thank you for helping. Everyone who takes part follows the [code of conduct](COD
 
 ## Build and test
 
-The steps are in the README, under [Contribute](README.md#contribute): which Node.js version to use, how to build,
-and the commands to run before you open a pull request. Each change comes with its tests.
+Fork the repository on GitHub, make a branch from `main`, and open a pull request against `main`.
+
+- Work with the latest LTS version of Node.js, which `.nvmrc` names, so `nvm use` selects it. Lint, the type check,
+  the build and the release run on that version. The tests also run on each older version that `engines` in
+  `package.json` allows.
+- The source is TypeScript, in `src`. `npm run build` compiles it into `dist`, which is what the package publishes.
+  `dist` is not in git. The scripts in `bin`, `lint` and `.github/scripts` are TypeScript too, and Node.js runs them
+  as they are.
+- Run `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm run metrics` and `npm run test:real`
+  before you open the pull request.
+- Add tests with your change. `test/unit/properties.test.ts` checks properties of the functions on generated data.
+- `.github/metrics.json` records the coverage, the test count, the test time, the limit on the release time, the lint
+  problems, the known vulnerabilities in the dependencies, the OpenSSF Scorecard score, and the size of the package a
+  user downloads. `npm test` fails when coverage drops below the coverage recorded there. Run `npm run metrics` after a
+  change: it runs the tests, packs the package, runs the linter, `npm audit` and a Scorecard lookup, and records what
+  they measured. CI fails when the file does not hold the coverage it measures, or when the package is larger than the
+  file records. A larger package needs the maintainer's approval in the pull request.
+- `npm run typecheck:package` builds the package and checks its types as a user sees them, with the files in
+  `test/consumer`: one loads doublescore with `require`, one with `import`. `test/consumer/misuse` holds wrong uses,
+  each marked `// does not compile:`, and `lint/must-not-compile.mts` fails unless the compiler reports an error on
+  exactly those lines.
+- `npm run test:real` packs the package as it is published, installs it the way a user does, and loads it with
+  `require` and with `import`. Then it runs each example of the home page: see the next point. CI does the same on
+  each supported version of Node.js.
+- `site` is the folder of doublescore's home page, https://bluerival.com/oss/doublescore. The website copies it from
+  `main` once a day, and the release asks the website to copy it at once. The website's repository describes its
+  format, in `docs/oss-project-page.md`. Each `javascript` code block in `site/pages/overview/examples` is a program
+  that `npm run test:real` runs with the packed package and no other package. The lines of a block that start with
+  `// ` are what it must print, and it must print nothing else. So an example that fails, or shows output it does not
+  print, fails the real run.
+- `CHANGELOG.md` and `site/pages/overview/history.md` list the releases. Only the release bot writes them: see
+  "Releases" below. Do not edit them by hand.
+- No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. `npm run lint`
+  fails on each of them, and on any comment that switches a lint rule or the type check off. A rule changes only in
+  `.oxlintrc.json` or `tsconfig.json`.
+- A commit formats, lints and type checks.
 
 ## Open a pull request
 
-1. Fork the repository, make a branch from `main`, and open a pull request against `main`.
+1. Make a branch from `main`, and open a pull request against `main`.
 2. Fill in every section of the pull request template.
 3. The description states the scope of the change on one line: `change_scope: revision`, `change_scope: minor` or
    `change_scope: major`. The release bot sets the version from it.
@@ -22,4 +56,68 @@ and the commands to run before you open a pull request. Each change comes with i
 5. Do not set the version, and do not edit `CHANGELOG.md` or `site/pages/overview/history.md`. The release bot
    writes them.
 
-The README, under [Releases](README.md#releases), says what each scope means and what happens after the merge.
+## Releases
+
+Every change reaches `main` through a pull request, and every merged pull request is a release on npm, under the tag
+`latest`.
+
+Who may merge: anyone may clone or fork this repository, open a pull request, and review one. Only an organization
+admin decides what merges into `main`, and the release bot does the merging.
+
+- A pull request from anyone outside the `owners` team merges only after an admin approves its current head commit,
+  in person. An agent may review it and comment; it never approves it.
+- GitHub does not let an author approve their own pull request. An admin puts their own pull request in the release
+  queue with the label `release`, or by running the queue by hand.
+- The release queue admits a pull request only on one of those approvals, checked against the admin role at that
+  moment. The write role is not enough, and the bot never admits its own work.
+- The bot merges through a bypass that works only on pull requests: it never pushes to `main`, and it never merges
+  past a failing or missing check.
+
+Each GitHub release has the package exactly as npm has it, with its build provenance signed through Sigstore: which
+workflow built it, from which commit. To check that a package was built by the release workflow of this repository:
+`gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore`.
+
+1. The pull request description has one line that states the scope of the change:
+   - `change_scope: revision` for a fix, or a change users do not notice. 2.1.4 becomes 2.1.5.
+   - `change_scope: minor` for a new feature that keeps existing code working. 2.1.4 becomes 2.2.0.
+   - `change_scope: major` for a change that can break existing code. 2.1.4 becomes 3.0.0.
+2. The description has a section `## Change log`: a list with one item for each thing a user of doublescore would
+   notice. A change with nothing for users has one item that starts with `Internal:`. A description without the
+   section, or with an empty one, fails the Change log check, which also shows the version a merge now would get.
+3. A pull request enters the release queue only when an admin approves its current head commit. Passing checks alone
+   never merge anything. An admin approves a pull request in one of three ways:
+   - an approving review on GitHub;
+   - the label `release`, for a pull request the admin opened, because GitHub does not let the author of a pull
+     request approve it;
+   - Actions, Release queue, Run workflow, or `gh workflow run release-queue.yml -f pull_request=<number>`.
+
+   A push after the approval needs a new approval. Pull requests are merged one at a time, in the order they were
+   approved. At its turn, the queue puts the branch on top of `main` as it is then, and adds one commit last. That
+   commit sets the version in `package.json` and `package-lock.json`, and writes the release, with its version, the
+   day and those items, at the top of `CHANGELOG.md` and of `site/pages/overview/history.md`, the release history of
+   the home page. Do not set the version or write those two files by hand. When the branch does not apply on `main`,
+   the queue says so on the pull request and moves on: rebase the branch on `main`, push, and approve it again.
+
+4. Lint and the type checks run on the latest LTS version of Node.js, and the tests on each supported version. The
+   package is built and packed once, as it is published, then installed and loaded with `require` and with `import`
+   on each supported version, on Linux x64. doublescore has no code that depends on the operating system or the processor, so no other system is tested. Every check has to pass before the merge: lint, the type
+   checks, the tests, the real runs, CodeQL, the dependency review and npm audit. The last job of CI writes into the
+   summary of the run how long the run took, against the limit in `.github/test-time.json`.
+5. The queue marks that commit with the check `Version`, waits until the required checks pass, and the release bot
+   merges the pull request. Only then does the next pull request get its turn. Two rule sets guard `main`. The rule
+   set `main` requires every check, `Version` among them, which only the queue sets, so nothing reaches `main` outside
+   the queue. The rule set `main review` requires a review from a code owner (`.github/CODEOWNERS`); the release bot
+   may skip that one rule, on a pull request only, because the admin's approval let the pull request into the queue. A
+   failed check, or a push to the branch, ends the turn; the pull request needs a new approval. The queue runs its own
+   code from `main` only, never code from the pull request. The queue cannot push to a fork, so for a pull request
+   from a fork it pushes the approved commit, with its version commit, to the branch `fork/<number>` of this
+   repository, merges a pull request from that branch, and closes the fork's pull request with a link to it.
+6. Merging tags the commit `v<version>`, and the tag publishes the package to npm and creates the GitHub release.
+   Then the release bot asks bluerival.com to deploy, so the home page shows the new version within minutes. If that
+   signal fails, the release still passes, and the website's daily deploy catches up. Releases run one at a time, in the order of their tags. A release that fails is run again by hand: Actions,
+   Release, Run workflow, or `gh workflow run release.yml -f tag=v<version>`.
+   The last step of the release writes into the summary of the run how long it took from the merge to npm, against
+   the limit in `.github/metrics.json`.
+
+A pull request from Dependabot needs no scope line and no change log. It counts as a revision, its one change log
+item is `Internal:` and its title. Like every pull request, it waits for an admin's approval.

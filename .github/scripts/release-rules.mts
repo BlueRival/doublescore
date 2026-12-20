@@ -39,7 +39,6 @@ const textSchema = z.string().max(MAX_TEXT_LENGTH);
 const manifestSchema = z
   .object({
     version: textSchema,
-    dependencies: z.record(textSchema, textSchema).readonly().optional(),
   })
   .readonly();
 
@@ -227,22 +226,6 @@ export function withRelease(text: string, release: Release): string {
   return `${parts.filter(part => part !== '').join('\n\n')}\n`;
 }
 
-/**
- * Whether the newest release of a change log is `version` with exactly these entries. The
- * day it shows does not count.
- */
-export function holdsRelease(
-  text: string,
-  version: string,
-  entries: readonly string[],
-): boolean {
-  const heading = text.split('\n').find(line => RELEASE.test(line)) ?? '';
-  const date = RELEASE.exec(heading)?.[2];
-  return (
-    date !== undefined && withRelease(text, { version, date, entries }) === text
-  );
-}
-
 function parseVersion(text: string): Version {
   const parsed = versionSchema.safeParse(text);
   if (!parsed.success) {
@@ -380,43 +363,4 @@ export function releasedPullRequest(
   return merged === undefined
     ? undefined
     : { number: merged.number, base: merged.base };
-}
-
-// The major version a dependency range allows: the first number in it. A range without a
-// number, such as a tag or an address, stands for itself.
-function majorOf(range: string): string {
-  const match = /\d+/u.exec(range);
-  return match === null ? range : match[0];
-}
-
-// The order of the characters themselves, which is the same on every machine.
-function byCharacters(a: string, b: string): number {
-  if (a === b) {
-    return 0;
-  }
-  return a < b ? -1 : 1;
-}
-
-/**
- * The runtime dependencies that differ in major version between two package.json contents,
- * including one that only exists on one side. Users of the package install these, so such
- * an update can break them while the tests of the package still pass. Development
- * dependencies are left out: users never install them.
- */
-export function majorRuntimeUpdates(
-  base: Manifest,
-  head: Manifest,
-): readonly string[] {
-  const before = base.dependencies ?? {};
-  const after = head.dependencies ?? {};
-  const names = [
-    ...new Set([...Object.keys(before), ...Object.keys(after)]),
-  ].toSorted(byCharacters);
-  return names.filter(name => {
-    const was = before[name];
-    const now = after[name];
-    return (
-      was === undefined || now === undefined || majorOf(was) !== majorOf(now)
-    );
-  });
 }
