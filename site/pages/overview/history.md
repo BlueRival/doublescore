@@ -1,3 +1,7 @@
+## 2.0.8 - 2026-12-20
+
+- CI checks again that `.github/metrics.json` holds the coverage it measured.
+
 ## 2.0.7 - 2026-12-20
 
 - Internal: procedures for developing and releasing doublescore, in `.agents/`.
