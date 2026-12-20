@@ -1,0 +1,13 @@
+schema: 2
+name: doublescore
+type: npm-package
+released: true
+categories: [data]
+mascot: magpie
+tag_line: doublescore is a set of small functions for working with lists and nested data.
+summary: doublescore is a set of small functions for working with lists and nested data in JavaScript and TypeScript. It doesn't need any other packages.
+repository: https://github.com/BlueRival/doublescore
+first_released: 2014
+requirements:
+  Node.js: 22.18 or newer
+license: MIT
