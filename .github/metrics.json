@@ -6,9 +6,9 @@
     "statements": 100
   },
   "tests": 321,
-  "testSeconds": 13.1,
+  "testSeconds": 12.5,
   "releaseMinutes": 20,
   "lintWarnings": 0,
   "vulnerabilities": 0,
-  "scorecard": 8.7
+  "scorecard": 9.4
 }
