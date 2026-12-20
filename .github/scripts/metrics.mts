@@ -1,8 +1,9 @@
 // Keeps .github/metrics.json in step with the tests. Run after npm test, from the root of the
 // repository; npm test leaves its coverage summary and its JSON report in coverage/.
 //
-//   write  records what the test run measured in the file, and keeps its release time
-//          limit (npm run metrics does this).
+//   write  records what the test run measured in the file, with the lint problems, the known
+//          vulnerabilities and the Scorecard score from the reports npm run metrics leaves in
+//          coverage/, and keeps the release time limit (npm run metrics does this).
 //   check  fails when the file no longer holds the coverage the run measured, and notes the
 //          test count and the test time against the file (CI does this).
 
@@ -19,6 +20,9 @@ import {
 
 const SUMMARY_FILE = 'coverage/coverage-summary.json';
 const REPORT_FILE = 'coverage/tests.json';
+const LINT_FILE = 'coverage/lint.json';
+const AUDIT_FILE = 'coverage/audit.json';
+const SCORECARD_FILE = 'coverage/scorecard.json';
 const USAGE = 'Usage: node .github/scripts/metrics.mts write|check';
 
 const MAX_TESTS = 1_000_000;
@@ -50,6 +54,23 @@ const reportSchema = z.object({
     .max(MAX_TESTS),
 });
 
+const MAX_TEXT = 100;
+
+// oxlint -f json: one entry per problem.
+const lintSchema = z.object({
+  diagnostics: z
+    .array(z.object({ severity: z.string().max(MAX_TEXT) }))
+    .max(MAX_TESTS),
+});
+
+// npm audit --json.
+const auditSchema = z.object({
+  metadata: z.object({ vulnerabilities: z.object({ total: count }) }),
+});
+
+// The Scorecard API's result for the repository.
+const scorecardSchema = z.object({ score: z.number().min(0).max(10) });
+
 const readText = (file: string): string => readFileSync(file, 'utf8');
 
 try {
@@ -75,7 +96,28 @@ try {
     `${METRICS_FILE} is not valid`,
   );
   if (action === 'write') {
-    const metrics = { ...recorded, ...measured };
+    const lint = parseWith(
+      lintSchema,
+      JSON.parse(readText(LINT_FILE)),
+      `${LINT_FILE} is not an oxlint JSON report`,
+    );
+    const audit = parseWith(
+      auditSchema,
+      JSON.parse(readText(AUDIT_FILE)),
+      `${AUDIT_FILE} is not an npm audit JSON report`,
+    );
+    const scorecard = parseWith(
+      scorecardSchema,
+      JSON.parse(readText(SCORECARD_FILE)),
+      `${SCORECARD_FILE} is not a Scorecard result`,
+    );
+    const metrics = {
+      ...recorded,
+      ...measured,
+      lintWarnings: lint.diagnostics.length,
+      vulnerabilities: audit.metadata.vulnerabilities.total,
+      scorecard: scorecard.score,
+    };
     writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
     const stale = staleCoverage(recorded, measured);

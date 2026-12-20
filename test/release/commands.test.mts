@@ -326,6 +326,9 @@ const METRICS = JSON.stringify({
   tests: 1,
   testSeconds: 1,
   releaseMinutes: 20,
+  lintWarnings: 9,
+  vulnerabilities: 9,
+  scorecard: 1,
 });
 
 // What a test run leaves in coverage/: vitest's coverage summary and its JSON report.
@@ -349,6 +352,21 @@ function writeTestRun(repo: string, branches: number, tests: number): void {
       testResults: [{ assertionResults }],
     }),
   );
+}
+
+// What npm run metrics leaves in coverage/ besides the test run: the lint report, the audit
+// report and the Scorecard result.
+function writeHealthReports(repo: string): void {
+  mkdirSync(join(repo, 'coverage'), { recursive: true });
+  const diagnostics = [{ severity: 'warning' }, { severity: 'error' }];
+  write(repo, 'coverage/lint.json', JSON.stringify({ diagnostics }));
+  const vulnerabilities = { low: 1, high: 2, total: 3 };
+  write(
+    repo,
+    'coverage/audit.json',
+    JSON.stringify({ metadata: { vulnerabilities } }),
+  );
+  write(repo, 'coverage/scorecard.json', JSON.stringify({ score: 7.7 }));
 }
 
 describe('a release script that reads a repository, run as a command', () => {
@@ -408,6 +426,7 @@ describe('a release script that reads a repository, run as a command', () => {
     mkdirSync(join(repo, '.github'));
     write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
+    writeHealthReports(repo);
 
     const ran = run('metrics.mts', ['write'], { cwd: repo, environment: {} });
 
@@ -424,6 +443,9 @@ describe('a release script that reads a repository, run as a command', () => {
         tests: 2,
         testSeconds: 3,
         releaseMinutes: 20,
+        lintWarnings: 2,
+        vulnerabilities: 3,
+        scorecard: 7.7,
       },
     );
   });
@@ -432,6 +454,7 @@ describe('a release script that reads a repository, run as a command', () => {
     mkdirSync(join(repo, '.github'));
     write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
+    writeHealthReports(repo);
     run('metrics.mts', ['write'], { cwd: repo, environment: {} });
 
     const ran = run('metrics.mts', ['check'], { cwd: repo, environment: {} });
@@ -448,6 +471,7 @@ describe('a release script that reads a repository, run as a command', () => {
     mkdirSync(join(repo, '.github'));
     write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
+    writeHealthReports(repo);
     run('metrics.mts', ['write'], { cwd: repo, environment: {} });
     writeTestRun(repo, 100, 3);
 
