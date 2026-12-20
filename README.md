@@ -11,9 +11,12 @@ Work on version 1 with the Node.js version in `.nvmrc` (`nvm use`). Before a pul
 `npm run typecheck` and `npm test`. `npm test` builds the package and runs the tests on the source and on the build.
 
 Open a pull request into `main_v1` and fill in every section of its template. The `change_scope:` line is `revision`
-or `minor`: a major change goes into `main`. The release bot sets the version in the branch. Merging the pull request
-tags that version, and the tag publishes it to npm under the tag `latest-1`, with a GitHub release that is not marked
-latest.
+or `minor`: a major change goes into `main`. Only an organization admin decides what merges: a pull request enters the
+release queue when an admin approves its current head commit, with an approving review, or with the label `release`
+on the admin's own pull request. The queue puts the branch on top of `main_v1`, adds the commit that sets the version
+and writes `CHANGELOG.md`, and the release bot merges it once every check passes. Merging tags that version, and the
+tag publishes it to npm under the tag `latest-1`, with a GitHub release that is not marked latest. The main branch's
+`CONTRIBUTING.md`, under "Releases", describes the queue in full.
 
 # Version 1.0.0 Changes
 
