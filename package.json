@@ -2,7 +2,7 @@
   "name": "doublescore",
   "description": "Copies, merges and walks plain data, nested as deep as you like, with each function returning the type it is given.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "2.0.24",
+  "version": "2.0.25",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/doublescore.git"
@@ -63,7 +63,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "fast-check": "4.11.0",
+    "fast-check": "5.0.1",
     "husky": "9.1.7",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.0.2009",
