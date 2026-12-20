@@ -10,9 +10,12 @@ import {
   publishTag,
   readChangeLog,
   readChangeScope,
+  releasedPullRequest,
   unpublishedPredecessor,
   withRelease,
+  type CommitPullRequest,
   type Manifest,
+  type ReleaseSource,
 } from '../../.github/scripts/release-rules.mts';
 
 const MISSING =
@@ -431,5 +434,108 @@ describe('holdsRelease', () => {
 
   it('is false for a text without a release', () => {
     assert.equal(holdsRelease('# Change log\n', '1.3.0', ['Added: a.']), false);
+  });
+});
+describe('releasedPullRequest', () => {
+  const SHA = 'a'.repeat(40);
+  const OTHER = 'b'.repeat(40);
+
+  function source(
+    tag: string,
+    pulls: readonly CommitPullRequest[],
+    statuses: readonly (readonly [string, string])[],
+  ): ReleaseSource {
+    return { tag, sha: SHA, pulls, statuses: new Map(statuses) };
+  }
+
+  it('names the pull request into main whose merge commit the tag is', () => {
+    const pulls = [{ number: 12, mergeCommit: SHA, base: 'main' }];
+    assert.deepEqual(
+      releasedPullRequest(source('v2.0.1', pulls, [['main', 'behind']])),
+      {
+        number: 12,
+        base: 'main',
+      },
+    );
+    assert.deepEqual(
+      releasedPullRequest(source('v2.0.1', pulls, [['main', 'identical']])),
+      {
+        number: 12,
+        base: 'main',
+      },
+    );
+  });
+
+  it('refuses the head commit of a merged pull request, though main holds it', () => {
+    const pulls = [{ number: 12, mergeCommit: OTHER, base: 'main' }];
+    assert.equal(
+      releasedPullRequest(source('v2.0.1', pulls, [['main', 'behind']])),
+      undefined,
+    );
+  });
+
+  it('refuses a commit main does not hold', () => {
+    const pulls = [{ number: 12, mergeCommit: SHA, base: 'main' }];
+    assert.equal(
+      releasedPullRequest(source('v2.0.1', pulls, [['main', 'diverged']])),
+      undefined,
+    );
+    assert.equal(
+      releasedPullRequest(source('v2.0.1', pulls, [['main', 'ahead']])),
+      undefined,
+    );
+    assert.equal(releasedPullRequest(source('v2.0.1', pulls, [])), undefined);
+  });
+
+  it('refuses a commit that merged no pull request', () => {
+    assert.equal(
+      releasedPullRequest(source('v2.0.1', [], [['main', 'behind']])),
+      undefined,
+    );
+  });
+
+  it('refuses the merge of a pull request into another branch', () => {
+    const pulls = [{ number: 12, mergeCommit: SHA, base: 'feature' }];
+    assert.equal(
+      releasedPullRequest(
+        source('v2.0.1', pulls, [
+          ['feature', 'identical'],
+          ['main', 'behind'],
+        ]),
+      ),
+      undefined,
+    );
+  });
+
+  it('takes the merge into main_v<major> for a tag of that major', () => {
+    const pulls = [{ number: 35, mergeCommit: SHA, base: 'main_v1' }];
+    assert.deepEqual(
+      releasedPullRequest(source('v1.0.3', pulls, [['main_v1', 'identical']])),
+      {
+        number: 35,
+        base: 'main_v1',
+      },
+    );
+  });
+
+  it('refuses the merge into main_v<major> for a tag of another major', () => {
+    const pulls = [{ number: 35, mergeCommit: SHA, base: 'main_v1' }];
+    assert.equal(
+      releasedPullRequest(source('v2.0.1', pulls, [['main_v1', 'identical']])),
+      undefined,
+    );
+  });
+
+  it('refuses a tag that is not vX.Y.Z', () => {
+    const pulls = [{ number: 12, mergeCommit: SHA, base: 'main' }];
+    assert.throws(
+      () => releasedPullRequest(source('2.0.1', pulls, [['main', 'behind']])),
+      /"2.0.1" is not vX.Y.Z/u,
+    );
+    assert.throws(
+      () =>
+        releasedPullRequest(source('v2.0.1-rc.1', pulls, [['main', 'behind']])),
+      /"v2.0.1-rc.1" is not vX.Y.Z/u,
+    );
   });
 });
