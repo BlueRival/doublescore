@@ -242,7 +242,7 @@ workflow built it, from which commit. To check that a package was built by the r
    version it must be.
 4. Lint and the type checks run on the latest LTS version of Node.js, and the tests on each supported version. The
    package is built and packed once, as it is published, then installed and loaded with `require` and with `import`
-   on each supported version, on Linux (x86 and arm64). Every check has to pass before the merge: lint, the type
+   on each supported version, on Linux x64. doublescore has no code that depends on the operating system or the processor, so no other system is tested. Every check has to pass before the merge: lint, the type
    checks, the tests, the real runs, CodeQL, the dependency review and npm audit. The last job of CI writes into the
    summary of the run how long the run took, against the limit in `.github/test-time.json`.
 5. The release bot approves the pull request and merges it as soon as the required checks pass. A draft waits until it
