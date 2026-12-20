@@ -1,3 +1,7 @@
+## 2.0.17 - 2026-12-20
+
+- Internal: Bump @types/node from 26.6.11 to 26.6.12
+
 ## 2.0.16 - 2026-12-20
 
 - CI tests on Linux x64 only, which makes each release faster.
