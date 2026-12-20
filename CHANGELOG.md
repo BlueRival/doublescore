@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.23 - 2026-12-20
+
+- Internal: Bump fast-check from 4.11.0 to 5.0.1
+
 ## 2.0.22 - 2026-12-20
 
 - Internal: Add the release queue beside the automatic merge.
