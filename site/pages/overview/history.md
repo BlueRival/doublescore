@@ -1,3 +1,7 @@
+## 2.0.2 - 2026-12-20
+
+- Fixed: the examples on https://bluerival.com/oss/doublescore show version 2, and each one is run before every release. change_scope: revision
+
 ## 2.0.1 - 2026-12-20
 
 - Internal: the release bot writes `CHANGELOG.md` and the release history of the project's page.
