@@ -3,7 +3,8 @@ name: CI
 # On every pull request. doublescore is worked on with the latest LTS version of Node.js, which
 # .nvmrc names: lint, the type check and the build run on that version only. The tests run
 # on that version, on each older version that Node.js still supports, and on the oldest
-# version of each line that package.json allows, on Linux and on macOS (Apple silicon and Intel).
+# version of each line that package.json allows, on Linux x64 only: doublescore has no code
+# that depends on the operating system or the processor.
 #
 # From the day a newer LTS version exists than the one .nvmrc names, the Pack job of the
 # real runs fails, and every real run with it. To move to the new version:
@@ -11,20 +12,13 @@ name: CI
 #   2. Add it to the list of versions here and in real.yml, and move LATEST_LTS to it.
 #   3. In the rule set of the main branch on GitHub, add its two checks to the required
 #      checks: "Test (Node <version>)" and "Real run / Node <version>".
-#
-# A draft pull request runs on Linux only. Marking it ready runs everything, macOS included.
-# GitHub runs only a few macOS jobs at a time, and the release bot rebuilds every open pull
-# request after each merge, so this leaves the macOS runners to the pull request being
-# released.
 on:
   pull_request:
-    # The default three, and ready_for_review for the full run.
-    types: [opened, synchronize, reopened, ready_for_review]
   # Also by hand, for a branch that has no pull request.
   workflow_dispatch:
 
 # A new push to a pull request cancels the run of the commit it replaces: only the newest
-# commit can be merged, and the old run would hold macOS runners that the others wait for.
+# commit can be merged, and the old run would hold runners that the others wait for.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -43,8 +37,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.decide.outputs.run }}
-      # 'true' except on a draft pull request. A run by hand has no pull request.
-      macos: ${{ github.event.pull_request.draft != true }}
     steps:
       - name: Decide
         id: decide
@@ -69,31 +61,20 @@ jobs:
   test:
     needs: gate
     if: needs.gate.outputs.run == 'true'
-    # The jobs on Linux keep their names without the system: the rule set of the main branch
-    # requires them by those names.
-    name: Test (${{ matrix.system.name }}Node ${{ matrix.node }})
-    runs-on: ${{ matrix.system.runner }}
+    # The rule set of the main branch requires these jobs by name.
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # macOS on Apple silicon (macos-latest) and on Intel (macos-15-intel), as GitHub
-        # hosts both for public repositories. Not on a draft pull request.
-        system: >-
-          ${{ fromJSON(needs.gate.outputs.macos == 'true' && '[
-            {"runner": "ubuntu-latest", "name": ""},
-            {"runner": "macos-latest", "name": "macOS arm64, "},
-            {"runner": "macos-15-intel", "name": "macOS Intel, "}
-          ]' || '[
-            {"runner": "ubuntu-latest", "name": ""}
-          ]') }}
         # 22.18.0: the oldest version package.json allows, so that claim is tested. The
         # tests here also run the development scripts, and Node.js before 24.3.0 prints a
         # warning when it runs a TypeScript file, which the tests of those scripts count as
         # a fault. So the 24 line is tested here from 24.3.0.
         node: ['22.18.0', 22, '24.3.0', 24, 26]
     env:
-      # The job on Linux with the latest LTS version, which .nvmrc names.
-      LATEST_LTS: ${{ matrix.system.runner == 'ubuntu-latest' && matrix.node == 26 }}
+      # The job with the latest LTS version, which .nvmrc names.
+      LATEST_LTS: ${{ matrix.node == 26 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,8 +107,6 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     uses: ./.github/workflows/real.yml
-    with:
-      macos: ${{ needs.gate.outputs.macos == 'true' }}
 
   # The test time ratchet: how long this run took against the limit of .github/test-time.json,
   # in the summary of the run. Over the limit is a warning, never a failure.
