@@ -5,7 +5,8 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { parseWith } from './parse.mts';
-import { LIMIT_FILE, ratchetReport, testTime } from './test-time-rules.mts';
+import { ratchetReport } from './ratchet.mts';
+import { LIMIT_FILE, testTime } from './test-time-rules.mts';
 
 const MAX_TEXT = 1000;
 const MAX_JOBS = 256;
@@ -55,7 +56,10 @@ try {
     `${LIMIT_FILE} is not valid`,
   );
   const time = testTime(jobs);
-  const report = ratchetReport(time, limitMinutes);
+  const report = ratchetReport('The tests', time.wallSeconds, {
+    minutes: limitMinutes,
+    file: LIMIT_FILE,
+  });
   console.log(`::${report.level}::${report.text}`);
   if (input.GITHUB_STEP_SUMMARY !== undefined) {
     appendFileSync(

@@ -1,7 +1,8 @@
 // Keeps .github/metrics.json in step with the tests. Run after npm test, from the root of the
 // repository; npm test leaves its coverage summary and its JSON report in coverage/.
 //
-//   write  records what the test run measured in the file (npm run metrics does this).
+//   write  records what the test run measured in the file, and keeps its release time
+//          limit (npm run metrics does this).
 //   check  fails when the file no longer holds the coverage the run measured, and notes the
 //          test count and the test time against the file (CI does this).
 
@@ -11,6 +12,7 @@ import { parseWith } from './parse.mts';
 import {
   METRICS_FILE,
   measuredMetrics,
+  metricsFileSchema,
   staleCoverage,
   testReport,
 } from './metrics-rules.mts';
@@ -20,24 +22,9 @@ const REPORT_FILE = 'coverage/tests.json';
 const USAGE = 'Usage: node .github/scripts/metrics.mts write|check';
 
 const MAX_TESTS = 1_000_000;
-const MAX_SECONDS = 1_000_000;
 
 const percent = z.number().min(0).max(100);
 const count = z.number().int().min(0).max(MAX_TESTS);
-const seconds = z.number().min(0).max(MAX_SECONDS);
-
-const coverageSchema = z.object({
-  lines: percent,
-  branches: percent,
-  functions: percent,
-  statements: percent,
-});
-
-const metricsSchema = z.object({
-  coverage: coverageSchema,
-  tests: count,
-  testSeconds: seconds,
-});
 
 const total = z.object({ pct: percent });
 
@@ -82,14 +69,15 @@ try {
       `${REPORT_FILE} is not a vitest JSON report`,
     ),
   );
+  const recorded = parseWith(
+    metricsFileSchema,
+    JSON.parse(readText(METRICS_FILE)),
+    `${METRICS_FILE} is not valid`,
+  );
   if (action === 'write') {
-    writeFileSync(METRICS_FILE, `${JSON.stringify(measured, null, 2)}\n`);
+    const metrics = { ...recorded, ...measured };
+    writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
-    const recorded = parseWith(
-      metricsSchema,
-      JSON.parse(readText(METRICS_FILE)),
-      `${METRICS_FILE} is not valid`,
-    );
     const stale = staleCoverage(recorded, measured);
     for (const line of stale) {
       console.log(`::error::${line}`);

@@ -320,6 +320,14 @@ describe('a release script that reads no repository, run as a command', () => {
   });
 });
 
+// A metrics file as the repository holds it, before a test run is recorded.
+const METRICS = JSON.stringify({
+  coverage: { lines: 1, branches: 1, functions: 1, statements: 1 },
+  tests: 1,
+  testSeconds: 1,
+  releaseMinutes: 20,
+});
+
 // What a test run leaves in coverage/: vitest's coverage summary and its JSON report.
 function writeTestRun(repo: string, branches: number, tests: number): void {
   mkdirSync(join(repo, 'coverage'), { recursive: true });
@@ -398,6 +406,7 @@ describe('a release script that reads a repository, run as a command', () => {
 
   it('metrics write records what the test run measured in .github/metrics.json', () => {
     mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
 
     const ran = run('metrics.mts', ['write'], { cwd: repo, environment: {} });
@@ -414,12 +423,14 @@ describe('a release script that reads a repository, run as a command', () => {
         },
         tests: 2,
         testSeconds: 3,
+        releaseMinutes: 20,
       },
     );
   });
 
   it('metrics check passes when the file matches the test run', () => {
     mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
     run('metrics.mts', ['write'], { cwd: repo, environment: {} });
 
@@ -435,6 +446,7 @@ describe('a release script that reads a repository, run as a command', () => {
 
   it('metrics check fails and names coverage the file no longer matches', () => {
     mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
     run('metrics.mts', ['write'], { cwd: repo, environment: {} });
     writeTestRun(repo, 100, 3);
@@ -460,5 +472,38 @@ describe('a release script that reads a repository, run as a command', () => {
       stdout: '',
       stderr: 'Usage: node .github/scripts/metrics.mts write|check\n',
     });
+  });
+
+  it('release-time reports the time from the merge to npm against the limit', () => {
+    mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
+
+    const ran = run('release-time.mts', [], {
+      cwd: repo,
+      environment: {
+        MERGED: '2026-12-17T17:54:47Z',
+        PUBLISHED: '2026-12-17T18:20:17.196Z',
+      },
+    });
+
+    assert.deepEqual(ran, {
+      status: 0,
+      stdout:
+        '::warning::The release, from the merge to npm, took 25.5 minutes, over the limit of 20 minutes in .github/metrics.json.\n',
+      stderr: '',
+    });
+  });
+
+  it('release-time fails when a time is missing', () => {
+    mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
+
+    const ran = run('release-time.mts', [], {
+      cwd: repo,
+      environment: { MERGED: '2026-12-17T17:54:47Z' },
+    });
+
+    assert.equal(ran.status, 1);
+    assert.match(ran.stderr, /^MERGED or PUBLISHED is not valid/);
   });
 });

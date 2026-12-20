@@ -196,7 +196,7 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
 - Run `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm run metrics` and `npm run test:real`
   before you open the pull request.
 - Add tests with your change. `test/unit/properties.test.ts` checks properties of the functions on generated data.
-- `.github/metrics.json` records the coverage, the test count and the test time. `npm test` fails when coverage drops
+- `.github/metrics.json` records the coverage, the test count, the test time, and the limit on the release time. `npm test` fails when coverage drops
   below the coverage recorded there. Run `npm run metrics` after a change to the tests: it runs them and records what
   they measured. CI fails when the file does not hold the coverage it measures.
 - `npm run typecheck:package` builds the package and checks its types as a user sees them, with the files in
@@ -252,6 +252,8 @@ workflow built it, from which commit. To check that a package was built by the r
    Then the release bot asks bluerival.com to deploy, so the home page shows the new version within minutes. If that
    signal fails, the release still passes, and the website's daily deploy catches up. Releases run one at a time, in the order of their tags. A release that fails is run again by hand: Actions,
    Release, Run workflow, or `gh workflow run release.yml -f tag=v<version>`.
+   The last step of the release writes into the summary of the run how long it took from the merge to npm, against
+   the limit in `.github/metrics.json`.
 7. Every other open pull request is rebuilt on the new `main` and gets its next version.
 
 A pull request from Dependabot needs no scope line and no change log. It counts as a revision, its one change log
