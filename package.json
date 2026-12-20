@@ -2,7 +2,7 @@
   "name": "doublescore",
   "description": "Copies, merges and walks plain data, nested as deep as you like, with each function returning the type it is given.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "2.0.9",
+  "version": "2.0.10",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/doublescore.git"
