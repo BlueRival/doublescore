@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.11 - 2026-12-20
+
+- Internal: Bump actions/dependency-review-action from 5.0.0 to 5.0.1
+
 ## 2.0.10 - 2026-12-20
 
 - Internal: Bump github/codeql-action/upload-sarif from 4.39.3 to 4.39.7
