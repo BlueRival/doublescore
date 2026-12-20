@@ -38,7 +38,7 @@ export interface MetricsFile extends Metrics {
   readonly vulnerabilities: number;
   /** The public OpenSSF Scorecard score, 0 to 10. */
   readonly scorecard: number;
-  /** The bytes a user downloads: the packed package, as npm pack reports its size. */
+  /** The bytes of the files a user downloads in the package, package.json left out. */
   readonly packageBytes: number;
 }
 
@@ -142,6 +142,28 @@ export function staleCoverage(
 /** The test count and the test time of a run, against the ones the file records. */
 export function testReport(recorded: Metrics, measured: Metrics): string {
   return `${String(measured.tests)} tests took ${String(measured.testSeconds)} seconds here; ${METRICS_FILE} records ${String(recorded.tests)} tests in ${String(recorded.testSeconds)} seconds.`;
+}
+
+/** One file of the package, as npm pack --dry-run --json lists it. */
+export interface PackedFile {
+  readonly path: string;
+  readonly size: number;
+}
+
+/**
+ * The bytes of the files in the package, package.json left out: the release bot sets the
+ * version in package.json after the checks run, and a longer version is not a larger package.
+ * The bytes of each file, not the size of the tarball: gzip packs the same files to a size
+ * that differs by a few bytes from one machine to another.
+ */
+export function packageBytes(files: readonly PackedFile[]): number {
+  let bytes = 0;
+  for (const file of files) {
+    if (file.path !== 'package.json') {
+      bytes += file.size;
+    }
+  }
+  return bytes;
 }
 
 /** What the size of the packed package says against the file. */

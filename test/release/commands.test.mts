@@ -355,9 +355,13 @@ function writeTestRun(repo: string, branches: number, tests: number): void {
   );
 }
 
-// What npm pack --dry-run --json leaves in coverage/: the package and the size of its tarball.
+// What npm pack --dry-run --json leaves in coverage/: the package and each file in it.
 function writePack(repo: string, size: number): void {
-  write(repo, 'coverage/pack.json', JSON.stringify([{ name: 'x', size }]));
+  const files = [
+    { path: 'package.json', size: 700 },
+    { path: 'dist/index.js', size },
+  ];
+  write(repo, 'coverage/pack.json', JSON.stringify([{ name: 'x', files }]));
 }
 
 // What npm run metrics leaves in coverage/ besides the test run: the lint report, the audit

@@ -16,6 +16,7 @@ import {
   METRICS_FILE,
   measuredMetrics,
   metricsFileSchema,
+  packageBytes,
   packageSize,
   staleCoverage,
   testReport,
@@ -75,9 +76,18 @@ const auditSchema = z.object({
 // The Scorecard API's result for the repository.
 const scorecardSchema = z.object({ score: z.number().min(0).max(10) });
 
-// npm pack --dry-run --json: one entry for the one package, with the size of the tarball.
+// npm pack --dry-run --json: one entry for the one package, with each file and its size.
 const packSchema = z.tuple([
-  z.object({ size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }),
+  z.object({
+    files: z
+      .array(
+        z.object({
+          path: z.string().max(MAX_TEXT * 10),
+          size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+        }),
+      )
+      .max(MAX_TESTS),
+  }),
 ]);
 
 const readText = (file: string): string => readFileSync(file, 'utf8');
@@ -104,7 +114,7 @@ try {
     JSON.parse(readText(METRICS_FILE)),
     `${METRICS_FILE} is not valid`,
   );
-  const [pack] = parseWith(
+  const [{ files }] = parseWith(
     packSchema,
     JSON.parse(readText(PACK_FILE)),
     `${PACK_FILE} is not an npm pack JSON report`,
@@ -131,7 +141,7 @@ try {
       lintWarnings: lint.diagnostics.length,
       vulnerabilities: audit.metadata.vulnerabilities.total,
       scorecard: scorecard.score,
-      packageBytes: pack.size,
+      packageBytes: packageBytes(files),
     };
     writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
@@ -140,7 +150,7 @@ try {
       console.log(`::error::${line}`);
     }
     console.log(`::notice::${testReport(recorded, measured)}`);
-    const size = packageSize(recorded.packageBytes, pack.size);
+    const size = packageSize(recorded.packageBytes, packageBytes(files));
     console.log(`::${size.fails ? 'error' : 'notice'}::${size.text}`);
     if (stale.length > 0 || size.fails) {
       process.exitCode = 1;

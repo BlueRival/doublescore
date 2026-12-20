@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   measuredMetrics,
+  packageBytes,
   packageSize,
   staleCoverage,
   testReport,
@@ -110,5 +111,22 @@ describe('packageSize', () => {
       fails: false,
       text: 'The package is 13000 bytes; .github/metrics.json records 13626. Run npm run metrics and commit .github/metrics.json.',
     });
+  });
+});
+
+describe('packageBytes', () => {
+  it('adds up the files of the package, without package.json', () => {
+    assert.equal(
+      packageBytes([
+        { path: 'README.md', size: 100 },
+        { path: 'package.json', size: 2351 },
+        { path: 'dist/index.js', size: 20 },
+      ]),
+      120,
+    );
+  });
+
+  it('counts a package with no files as 0 bytes', () => {
+    assert.equal(packageBytes([]), 0);
   });
 });
