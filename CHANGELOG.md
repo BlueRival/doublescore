@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.15 - 2026-12-20
+
+- Internal: the pre-commit hook runs the linter too.
+
 ## 2.0.14 - 2026-12-20
 
 - Internal: Bump prettier from 3.10.2 to 3.10.3
