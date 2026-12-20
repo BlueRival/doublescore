@@ -329,6 +329,7 @@ const METRICS = JSON.stringify({
   lintWarnings: 9,
   vulnerabilities: 9,
   scorecard: 1,
+  packageBytes: 9999,
 });
 
 // What a test run leaves in coverage/: vitest's coverage summary and its JSON report.
@@ -354,8 +355,13 @@ function writeTestRun(repo: string, branches: number, tests: number): void {
   );
 }
 
+// What npm pack --dry-run --json leaves in coverage/: the package and the size of its tarball.
+function writePack(repo: string, size: number): void {
+  write(repo, 'coverage/pack.json', JSON.stringify([{ name: 'x', size }]));
+}
+
 // What npm run metrics leaves in coverage/ besides the test run: the lint report, the audit
-// report and the Scorecard result.
+// report, the Scorecard result and the pack report.
 function writeHealthReports(repo: string): void {
   mkdirSync(join(repo, 'coverage'), { recursive: true });
   const diagnostics = [{ severity: 'warning' }, { severity: 'error' }];
@@ -367,6 +373,7 @@ function writeHealthReports(repo: string): void {
     JSON.stringify({ metadata: { vulnerabilities } }),
   );
   write(repo, 'coverage/scorecard.json', JSON.stringify({ score: 7.7 }));
+  writePack(repo, 5000);
 }
 
 describe('a release script that reads a repository, run as a command', () => {
@@ -446,6 +453,7 @@ describe('a release script that reads a repository, run as a command', () => {
         lintWarnings: 2,
         vulnerabilities: 3,
         scorecard: 7.7,
+        packageBytes: 5000,
       },
     );
   });
@@ -461,10 +469,30 @@ describe('a release script that reads a repository, run as a command', () => {
 
     assert.deepEqual(ran, {
       status: 0,
-      stdout:
-        '::notice::2 tests took 3 seconds here; .github/metrics.json records 2 tests in 3 seconds.\n',
+      stdout: [
+        '::notice::2 tests took 3 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
+        '::notice::The package is 5000 bytes, as .github/metrics.json records.',
+        '',
+      ].join('\n'),
       stderr: '',
     });
+  });
+
+  it('metrics check fails when the package is larger than the file records', () => {
+    mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
+    writeTestRun(repo, 99.5, 2);
+    writeHealthReports(repo);
+    run('metrics.mts', ['write'], { cwd: repo, environment: {} });
+    writePack(repo, 5001);
+
+    const ran = run('metrics.mts', ['check'], { cwd: repo, environment: {} });
+
+    assert.equal(ran.status, 1);
+    assert.match(
+      ran.stdout,
+      /::error::The package grew from 5000 to 5001 bytes\./u,
+    );
   });
 
   it('metrics check fails and names coverage the file no longer matches', () => {
@@ -483,6 +511,7 @@ describe('a release script that reads a repository, run as a command', () => {
       [
         '::error::Branch coverage changed from 99.5 to 100 percent. Run npm run metrics and commit .github/metrics.json.',
         '::notice::3 tests took 4.5 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
+        '::notice::The package is 5000 bytes, as .github/metrics.json records.',
         '',
       ].join('\n'),
     );

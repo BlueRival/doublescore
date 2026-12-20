@@ -2,10 +2,12 @@
 // repository; npm test leaves its coverage summary and its JSON report in coverage/.
 //
 //   write  records what the test run measured in the file, with the lint problems, the known
-//          vulnerabilities and the Scorecard score from the reports npm run metrics leaves in
-//          coverage/, and keeps the release time limit (npm run metrics does this).
-//   check  fails when the file no longer holds the coverage the run measured, and notes the
-//          test count and the test time against the file (CI does this).
+//          vulnerabilities, the Scorecard score and the size of the package from the reports
+//          npm run metrics leaves in coverage/, and keeps the release time limit (npm run
+//          metrics does this).
+//   check  fails when the file no longer holds the coverage the run measured or the package
+//          grew, and notes the test count and the test time against the file (CI does this,
+//          after it writes coverage/pack.json).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -14,6 +16,7 @@ import {
   METRICS_FILE,
   measuredMetrics,
   metricsFileSchema,
+  packageSize,
   staleCoverage,
   testReport,
 } from './metrics-rules.mts';
@@ -23,6 +26,7 @@ const REPORT_FILE = 'coverage/tests.json';
 const LINT_FILE = 'coverage/lint.json';
 const AUDIT_FILE = 'coverage/audit.json';
 const SCORECARD_FILE = 'coverage/scorecard.json';
+const PACK_FILE = 'coverage/pack.json';
 const USAGE = 'Usage: node .github/scripts/metrics.mts write|check';
 
 const MAX_TESTS = 1_000_000;
@@ -71,6 +75,11 @@ const auditSchema = z.object({
 // The Scorecard API's result for the repository.
 const scorecardSchema = z.object({ score: z.number().min(0).max(10) });
 
+// npm pack --dry-run --json: one entry for the one package, with the size of the tarball.
+const packSchema = z.tuple([
+  z.object({ size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }),
+]);
+
 const readText = (file: string): string => readFileSync(file, 'utf8');
 
 try {
@@ -95,6 +104,11 @@ try {
     JSON.parse(readText(METRICS_FILE)),
     `${METRICS_FILE} is not valid`,
   );
+  const [pack] = parseWith(
+    packSchema,
+    JSON.parse(readText(PACK_FILE)),
+    `${PACK_FILE} is not an npm pack JSON report`,
+  );
   if (action === 'write') {
     const lint = parseWith(
       lintSchema,
@@ -117,6 +131,7 @@ try {
       lintWarnings: lint.diagnostics.length,
       vulnerabilities: audit.metadata.vulnerabilities.total,
       scorecard: scorecard.score,
+      packageBytes: pack.size,
     };
     writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
@@ -125,7 +140,9 @@ try {
       console.log(`::error::${line}`);
     }
     console.log(`::notice::${testReport(recorded, measured)}`);
-    if (stale.length > 0) {
+    const size = packageSize(recorded.packageBytes, pack.size);
+    console.log(`::${size.fails ? 'error' : 'notice'}::${size.text}`);
+    if (stale.length > 0 || size.fails) {
       process.exitCode = 1;
     }
   }

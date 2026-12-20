@@ -9,8 +9,9 @@ README.md says how to work on this repository and how a change is released: see 
 - `nvm use`: the Node.js version for development, from `.nvmrc`.
 - `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm run metrics`, `npm run test:real`: run all
   five before a pull request.
-- `npm run metrics` runs the tests and records coverage, test count and test time in `.github/metrics.json`.
-  `npm test` fails when coverage drops below what that file records.
+- `npm run metrics` runs the tests and records coverage, test count, test time and the package size in
+  `.github/metrics.json`. `npm test` fails when coverage drops below what that file records, and CI fails when the
+  package is larger than it records.
 
 ## Pull requests
 

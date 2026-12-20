@@ -22,7 +22,7 @@
     "test:real": "rm -rf .real doublescore-*.tgz && npm pack --silent && sh test/real/install-package.sh doublescore-*.tgz && node .real/load.cjs && node .real/load.mjs && node test/real/examples.mts .real",
     "prepack": "npm run build",
     "prepare": "husky",
-    "metrics": "npm test && npm run build && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && curl -fsS -o coverage/scorecard.json https://api.securityscorecards.dev/projects/github.com/BlueRival/doublescore && node .github/scripts/metrics.mts write"
+    "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && curl -fsS -o coverage/scorecard.json https://api.securityscorecards.dev/projects/github.com/BlueRival/doublescore && node .github/scripts/metrics.mts write"
   },
   "keywords": [
     "object",

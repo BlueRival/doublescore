@@ -1,6 +1,6 @@
 // The health numbers kept in .github/metrics.json: coverage, how many tests there are, how
 // long they take, the limit on the time from a merge to npm, lint problems, known
-// vulnerabilities and the Scorecard score. vitest.config.mts reads the
+// vulnerabilities, the Scorecard score and the size of the package. vitest.config.mts reads the
 // coverage from the file as its limits, so coverage that falls fails npm test. These rules
 // say what a test run measured, and which numbers of the file no longer match it.
 
@@ -38,11 +38,14 @@ export interface MetricsFile extends Metrics {
   readonly vulnerabilities: number;
   /** The public OpenSSF Scorecard score, 0 to 10. */
   readonly scorecard: number;
+  /** The bytes a user downloads: the packed package, as npm pack reports its size. */
+  readonly packageBytes: number;
 }
 
 const MAX_TESTS = 1_000_000;
 const MAX_SECONDS = 1_000_000;
 const MAX_MINUTES = 100_000;
+const MAX_BYTES = 1_000_000_000;
 
 const percent = z.number().min(0).max(100);
 
@@ -60,6 +63,7 @@ export const metricsFileSchema = z.object({
   lintWarnings: z.number().int().min(0).max(MAX_TESTS),
   vulnerabilities: z.number().int().min(0).max(MAX_TESTS),
   scorecard: z.number().min(0).max(10),
+  packageBytes: z.number().int().min(0).max(MAX_BYTES),
 });
 
 /** The part of vitest's coverage summary (coverage-summary.json) the rules read. */
@@ -138,4 +142,35 @@ export function staleCoverage(
 /** The test count and the test time of a run, against the ones the file records. */
 export function testReport(recorded: Metrics, measured: Metrics): string {
   return `${String(measured.tests)} tests took ${String(measured.testSeconds)} seconds here; ${METRICS_FILE} records ${String(recorded.tests)} tests in ${String(recorded.testSeconds)} seconds.`;
+}
+
+/** What the size of the packed package says against the file. */
+export interface PackageSize {
+  /** True when the package is larger than the file records. */
+  readonly fails: boolean;
+  readonly text: string;
+}
+
+/**
+ * The size of the packed package against the size the file records. A package that grew
+ * fails: the size only holds or comes down, unless the maintainer approves one larger size,
+ * which the pull request then records.
+ */
+export function packageSize(recorded: number, measured: number): PackageSize {
+  if (measured > recorded) {
+    return {
+      fails: true,
+      text: `The package grew from ${String(recorded)} to ${String(measured)} bytes. A larger package needs the maintainer's approval: state both sizes in the pull request and record the new size with npm run metrics.`,
+    };
+  }
+  if (measured < recorded) {
+    return {
+      fails: false,
+      text: `The package is ${String(measured)} bytes; ${METRICS_FILE} records ${String(recorded)}. ${RUN}`,
+    };
+  }
+  return {
+    fails: false,
+    text: `The package is ${String(measured)} bytes, as ${METRICS_FILE} records.`,
+  };
 }
