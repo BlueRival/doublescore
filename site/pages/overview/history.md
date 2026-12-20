@@ -1,3 +1,7 @@
+## 2.0.5 - 2026-12-20
+
+- Internal: the home page's paragraphs stay within the website's limit of 260 characters, and a test checks it.
+
 ## 2.0.4 - 2026-12-20
 
 - Internal: CI runs on macOS only for pull requests that are ready to merge.
