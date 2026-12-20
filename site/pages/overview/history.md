@@ -1,4 +1,4 @@
-## 2.0.1 - 2026-12-19
+## 2.0.1 - 2026-12-20
 
 - Internal: the release bot writes `CHANGELOG.md` and the release history of the project's page.
 
