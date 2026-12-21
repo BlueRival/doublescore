@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.31 - 2026-12-21
+
+- Internal: the package size has a ceiling of 125% of comparable packages, in place of a ratchet.
+
 ## 2.0.30 - 2026-12-21
 
 - Internal: a release that takes more than 6 minutes from the merge to npm now fails its time check.

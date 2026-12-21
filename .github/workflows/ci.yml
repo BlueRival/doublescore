@@ -96,7 +96,7 @@ jobs:
         run: npm run typecheck
       - run: npm test
       # .github/metrics.json must hold the coverage this run measured, and the package must
-      # be no larger than the file records. Packing builds the package first (prepack).
+      # be no larger than the size ceiling the file records. Packing builds the package first (prepack).
       - if: env.LATEST_LTS == 'true'
         run: npm pack --dry-run --json > coverage/pack.json
       - if: env.LATEST_LTS == 'true'

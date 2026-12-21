@@ -11,7 +11,8 @@ CONTRIBUTING.md says how to work on this repository and how a change is released
   five before a pull request.
 - `npm run metrics` runs the tests and records coverage, test count, test time and the package size in
   `.github/metrics.json`. `npm test` fails when coverage drops below what that file records, and CI fails when the
-  package is larger than it records.
+  package is above the size ceiling it records (125% of the median of the comparable packages it names). Growth
+  below the ceiling needs no approval.
 
 ## Pull requests
 

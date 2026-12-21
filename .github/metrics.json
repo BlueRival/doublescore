@@ -5,11 +5,46 @@
     "functions": 100,
     "statements": 100
   },
-  "tests": 320,
+  "tests": 323,
   "testSeconds": 12.5,
   "releaseMinutes": 6,
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "scorecard": 9.6,
-  "packageBytes": 35229
+  "size": {
+    "bytes": 37611,
+    "ceiling": 38946,
+    "comparables": [
+      {
+        "name": "deepmerge",
+        "version": "4.3.1",
+        "bytes": 31157,
+        "why": "Deep merges plain objects and arrays into a new object, as mixin does."
+      },
+      {
+        "name": "merge-anything",
+        "version": "6.0.9",
+        "bytes": 36233,
+        "why": "Deep merges objects with TypeScript types for the merged result, as mixin does."
+      },
+      {
+        "name": "lodash.merge",
+        "version": "4.6.2",
+        "bytes": 54132,
+        "why": "Deep merges sources into a target and deep copies what it takes, as mixin and clone do."
+      },
+      {
+        "name": "klona",
+        "version": "2.0.6",
+        "bytes": 23173,
+        "why": "Deep clones objects, arrays, dates and regular expressions, as clone does."
+      },
+      {
+        "name": "defu",
+        "version": "6.1.7",
+        "bytes": 20683,
+        "why": "Merges nested defaults into options with types for the result, the main use of mixin."
+      }
+    ]
+  }
 }

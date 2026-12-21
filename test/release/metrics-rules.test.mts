@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   measuredMetrics,
-  packageBytes,
   packageSize,
+  sizeCeiling,
   staleCoverage,
   testReport,
   type Metrics,
@@ -91,42 +91,67 @@ describe('testReport', () => {
   });
 });
 
-describe('packageSize', () => {
-  it('fails a package larger than the file records, with both sizes', () => {
-    assert.deepEqual(packageSize(13626, 13700), {
-      fails: true,
-      text: "The package grew from 13626 to 13700 bytes. A larger package needs the maintainer's approval: state both sizes in the pull request and record the new size with npm run metrics.",
-    });
+// Three comparable packages of 1000, 2000 and 3000 bytes: median 2000, ceiling 2500.
+const COMPARABLES = [
+  { name: 'a', version: '1.0.0', bytes: 3000, why: 'Merges objects.' },
+  { name: 'b', version: '1.0.0', bytes: 1000, why: 'Clones objects.' },
+  { name: 'c', version: '1.0.0', bytes: 2000, why: 'Merges objects.' },
+];
+
+describe('sizeCeiling', () => {
+  it('is 125 percent of the median of an odd number of packages', () => {
+    assert.equal(sizeCeiling(COMPARABLES), 2500);
   });
 
-  it('passes a package of the recorded size', () => {
-    assert.deepEqual(packageSize(13626, 13626), {
-      fails: false,
-      text: 'The package is 13626 bytes, as .github/metrics.json records.',
-    });
-  });
-
-  it('passes a smaller package, and says the bar can move down', () => {
-    assert.deepEqual(packageSize(13626, 13000), {
-      fails: false,
-      text: 'The package is 13000 bytes; .github/metrics.json records 13626. Run npm run metrics and commit .github/metrics.json.',
-    });
-  });
-});
-
-describe('packageBytes', () => {
-  it('adds up the files of the package, without package.json', () => {
+  it('takes the mean of the middle two of an even number of packages', () => {
     assert.equal(
-      packageBytes([
-        { path: 'README.md', size: 100 },
-        { path: 'package.json', size: 2351 },
-        { path: 'dist/index.js', size: 20 },
+      sizeCeiling([
+        ...COMPARABLES,
+        { name: 'd', version: '1.0.0', bytes: 4001, why: 'Merges.' },
       ]),
-      120,
+      3125,
     );
   });
 
-  it('counts a package with no files as 0 bytes', () => {
-    assert.equal(packageBytes([]), 0);
+  it('rounds down to whole bytes', () => {
+    assert.equal(
+      sizeCeiling([
+        { name: 'a', version: '1.0.0', bytes: 1001, why: 'Merges.' },
+        { name: 'b', version: '1.0.0', bytes: 1001, why: 'Merges.' },
+      ]),
+      1251,
+    );
+  });
+});
+
+describe('packageSize', () => {
+  const size = { bytes: 2400, ceiling: 2500, comparables: COMPARABLES };
+
+  it('fails a package above the ceiling, with both sizes', () => {
+    assert.deepEqual(packageSize(size, 2501), {
+      fails: true,
+      text: 'The package is 2501 bytes, above its ceiling of 2500: 125 percent of the median of 3 comparable packages. Make the package smaller.',
+    });
+  });
+
+  it('passes a package that grew but stays under the ceiling', () => {
+    assert.deepEqual(packageSize(size, 2450), {
+      fails: false,
+      text: `The package is 2450 bytes, under its ceiling of 2500; .github/metrics.json records 2400. ${RUN}`,
+    });
+  });
+
+  it('passes a package at the ceiling, of the recorded size', () => {
+    assert.deepEqual(packageSize({ ...size, bytes: 2500 }, 2500), {
+      fails: false,
+      text: 'The package is 2500 bytes, under its ceiling of 2500, as .github/metrics.json records.',
+    });
+  });
+
+  it('fails a recorded ceiling that does not follow from the comparable packages', () => {
+    assert.deepEqual(packageSize({ ...size, ceiling: 9000 }, 2400), {
+      fails: true,
+      text: `.github/metrics.json records a ceiling of 9000 bytes; its comparable packages give 2500. ${RUN}`,
+    });
   });
 });
