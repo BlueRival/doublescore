@@ -1,3 +1,5 @@
+<img src="https://bluerival.com/oss/doublescore/_assets/_mascot/icon_center_300.png" alt="The doublescore magpie" width="180" align="right">
+
 # doublescore
 
 [![Release](https://github.com/BlueRival/doublescore/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/doublescore/actions/workflows/release.yml)
@@ -6,19 +8,21 @@
 [![npm](https://img.shields.io/npm/v/doublescore)](https://www.npmjs.com/package/doublescore)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<p align="center">
-  <img src="https://bluerival.com/oss/doublescore/_assets/_mascot/icon_center_300.png" alt="The doublescore magpie" width="160">
-</p>
+**Deep copy, merge and walk plain data, with types that follow your data.**
 
-<p align="center"><b>Deep copy, merge and walk plain data, with types that follow your data.</b></p>
+[Documentation and examples](https://bluerival.com/oss/doublescore) · [Change log](CHANGELOG.md)
 
-doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions, nested as deep as
-you like. It is for JavaScript and TypeScript code that handles configuration, options and JSON. It has no
-dependencies, and each function returns the type it is given.
+doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions. It is for JavaScript and
+TypeScript code that handles configuration, options and JSON.
 
-No function changes its input. None calls itself, so the depth of a structure is limited only by memory. A circular
-structure, or an object that is not plain data, such as an instance of a class or a Map, throws a TypeError that
-says why.
+- **Typed:** each function returns the type it is given.
+- **Safe:** no function changes its input.
+- **Deep:** no function calls itself, so the depth of a structure is limited only by memory.
+- **Clear errors:** a circular structure, or an object that is not plain data, such as an instance of a class or a
+  Map, throws a TypeError that says why.
+- **No dependencies.**
+
+<br clear="right">
 
 ## Install
 
@@ -40,8 +44,6 @@ const options = mixin(defaults, { port: 8080 });
 
 const copy = clone(options); // a deep copy, typed like options
 ```
-
-More examples, run against every release: https://bluerival.com/oss/doublescore
 
 ## Functions
 
@@ -183,7 +185,7 @@ await wait(250); // resolves after 250 ms
 ## Version 2
 
 Version 2 is a rewrite in strict TypeScript. Each function returns the type of its input, and wrong uses fail to
-compile. It needs Node.js 22.18.0 or newer.
+compile.
 
 What changes for your code when you move from version 1:
 
