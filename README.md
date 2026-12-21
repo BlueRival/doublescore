@@ -6,6 +6,7 @@
 [![Security](https://github.com/BlueRival/doublescore/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/doublescore/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/doublescore/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/doublescore)
 [![npm](https://img.shields.io/npm/v/doublescore)](https://www.npmjs.com/package/doublescore)
+[![Socket Badge](https://badge.socket.dev/npm/package/doublescore)](https://badge.socket.dev/npm/package/doublescore)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/BlueRival/doublescore/blob/main/LICENSE)
 
 **Deep copy, merge and walk plain data, with types that follow your data.**
