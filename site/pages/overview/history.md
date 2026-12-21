@@ -1,3 +1,7 @@
+## 2.0.29 - 2026-12-21
+
+- The README shows the mascot beside the opening text, with a short feature list and links to the documentation, npm and the change log.
+
 ## 2.0.28 - 2026-12-21
 
 - Fixed: mixin() accepts a source that gives part of a nested object, as the README shows.
