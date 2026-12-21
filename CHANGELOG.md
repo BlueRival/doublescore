@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.37 - 2026-12-21
+
+- Docs: the README and the examples page show code in code blocks, and the changes from version 1 show the old and new code side by side.
+
 ## 2.0.36 - 2026-12-21
 
 - Docs: the README shows the package's Socket score.
