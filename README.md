@@ -184,33 +184,25 @@ await wait(250); // resolves after 250 ms
 
 ## Version 2
 
-Version 2 is a rewrite in strict TypeScript. Each function returns the type of its input, and wrong uses fail to
-compile.
+Version 2 is a rewrite in strict TypeScript: each function returns the type of its input, and a wrong use fails to
+compile. What changes when you move from version 1:
 
-What changes for your code when you move from version 1:
-
-- **Import.** `import * as __ from 'doublescore'` becomes `import doublescore from 'doublescore'`, or named imports:
-  `import { clone } from 'doublescore'`. `require('doublescore')` works as before.
-- **Types.** In version 1 every function takes and returns `any`. In version 2 each function returns the type of its
-  input, and `mixin()` checks each source against the target.
-- **iterate().** Version 1 walks several values, `__(a, b).iterate(fn)` and `__.iterate(a, b, fn)`, and the path
-  starts with the number of the argument. `iterate(value, visit)` walks one value, and the path starts inside it. For
-  the version 1 paths, walk an array: `iterate([a, b], visit)`.
-- **flatten().** `__.iterate.flatten(...)` and `__(x).iterate.flatten()` become `flatten(...)` and
-  `doublescore(x).flatten()`.
-- **clone().** Version 1 copies an instance of a class as a plain object, and a regular expression as an empty
-  object. Version 2 copies a regular expression as a regular expression, keeps an object with no prototype without
-  one, and throws a TypeError for an instance of a class, a Map, a Set or any other object that is not plain data.
-- **mixin() targets.** Version 1 returns the last source when the target is not an object or array, and `undefined`
-  with no argument. Version 2 throws a TypeError when the target is not a plain object or an array. It needs a
-  target.
-- **mixin() and functions.** Version 1 merges into a function. In version 2 a function is a value like any other: a
-  source replaces it.
-- **Depth.** Version 1 throws `max clone depth of 100 reached` for a structure more than 100 levels deep, and the
-  same for a circular one. In version 2 any depth works, and a circular structure throws a TypeError that says it is
-  circular.
-- **getType(-Infinity)** is `'integer'` in version 1 and `'infinity'` in version 2.
-- **Node.js.** Version 1 runs on Node.js 10 and newer, version 2 on Node.js 22.18.0 and newer.
+| Change                                          | Version 1                                                                                | Version 2                                                                                    |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Import                                          | `import * as __ from 'doublescore'`                                                      | `import doublescore from 'doublescore'` or `import { clone } from 'doublescore'`             |
+| `require`                                       | `require('doublescore')`                                                                 | Unchanged                                                                                    |
+| Types                                           | Every function takes and returns `any`                                                   | Each function returns the type of its input; `mixin()` checks each source against the target |
+| `iterate()`                                     | Walks several values: `__.iterate(a, b, fn)`; the path starts with the argument's number | Walks one value: `iterate(value, visit)`; for the old paths, use `iterate([a, b], visit)`    |
+| `flatten()`                                     | `__.iterate.flatten(...)`, `__(x).iterate.flatten()`                                     | `flatten(...)`, `doublescore(x).flatten()`                                                   |
+| `clone()` of a class instance                   | Copied as a plain object                                                                 | TypeError, as for a Map, a Set and anything else that is not plain data                      |
+| `clone()` of a regular expression               | Copied as an empty object                                                                | Copied as a regular expression                                                               |
+| `clone()` of an object with no prototype        | Throws a TypeError, unless it is empty                                                   | Copied with no prototype                                                                     |
+| `mixin()` target that is not an object or array | Returns the last source; `undefined` with no argument                                    | TypeError                                                                                    |
+| `mixin()` into a function                       | Merges into it                                                                           | A source replaces it                                                                         |
+| Depth                                           | Throws `max clone depth of 100 reached` past 100 levels                                  | Any depth                                                                                    |
+| Circular structure                              | Throws `max clone depth of 100 reached`                                                  | TypeError that says it is circular                                                           |
+| `getType(-Infinity)`                            | `'integer'`                                                                              | `'infinity'`                                                                                 |
+| Node.js                                         | 10 and newer                                                                             | 22.18.0 and newer                                                                            |
 
 ## Versions and Support
 
