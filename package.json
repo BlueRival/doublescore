@@ -2,7 +2,7 @@
   "name": "doublescore",
   "description": "Copies, merges and walks plain data, nested as deep as you like, with each function returning the type it is given.",
   "author": "Anthony Hildoer <anthony@bluerival.com>",
-  "version": "2.0.31",
+  "version": "2.0.32",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueRival/doublescore.git"
@@ -14,6 +14,7 @@
   "scripts": {
     "build": "node bin/build.mts",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "npm run build && oxlint && node lint/suppressions.mts",
     "typecheck": "tsc -p tsconfig.json",
     "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json && node lint/must-not-compile.mts",
