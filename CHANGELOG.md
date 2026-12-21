@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.30 - 2026-12-21
+
+- Internal: a release that takes more than 6 minutes from the merge to npm now fails its time check.
+
 ## 2.0.29 - 2026-12-21
 
 - The README shows the mascot beside the opening text, with a short feature list and links to the documentation, npm and the change log.
