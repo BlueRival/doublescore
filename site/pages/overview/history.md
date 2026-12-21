@@ -1,3 +1,7 @@
+## 2.0.42 - 2026-12-21
+
+- Internal: the release queue runs a check again when its failure is from an earlier turn, instead of dropping the pull request.
+
 ## 2.0.41 - 2026-12-21
 
 - Internal: the type of a wrapped value, Wrapped, is declared where the next TypeScript can name it. It is the same type.
