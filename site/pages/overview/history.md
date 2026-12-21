@@ -1,3 +1,7 @@
+## 2.0.40 - 2026-12-21
+
+- Internal: a release script is written so that the next version of the linter accepts it.
+
 ## 2.0.39 - 2026-12-21
 
 - Internal: site/ is checked against every rule of the website's specification before a release.
