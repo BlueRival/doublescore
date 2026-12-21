@@ -1,6 +1,6 @@
-<img src="https://bluerival.com/oss/doublescore/_assets/_mascot/icon_center_300.png" alt="The doublescore magpie" width="180" align="right">
-
 # doublescore
+
+<img src="https://bluerival.com/oss/doublescore/_assets/_mascot/icon_center_300.png" alt="The doublescore magpie" width="180" align="right">
 
 [![Release](https://github.com/BlueRival/doublescore/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/doublescore/actions/workflows/release.yml)
 [![Security](https://github.com/BlueRival/doublescore/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/doublescore/actions/workflows/security.yml)

@@ -1,3 +1,7 @@
+## 2.0.33 - 2026-12-21
+
+- Docs: the README title's underline no longer runs through the mascot.
+
 ## 2.0.32 - 2026-12-21
 
 - Internal: CI checks the formatting of every file.
