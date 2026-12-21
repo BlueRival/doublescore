@@ -1,15 +1,6 @@
 ## Examples
 
-Each function of doublescore, with a short example. The comments show what the example prints. Every function except timer and wait can also be called on a wrapped value, with the same result:
-
-```javascript Example of a wrapped value
-import doublescore, { clone } from 'doublescore';
-
-const value = { tea: [1, 2] };
-
-console.log(doublescore(value).clone(), clone(value));
-// { tea: [ 1, 2 ] } { tea: [ 1, 2 ] }
-```
+Each function of doublescore, with a short example. The comments show what the example prints.
 
 ### mixin {#mixin}
 
@@ -169,4 +160,17 @@ console.log(elapsed(true) >= 98);
 await wait(20);
 console.log(elapsed() >= 18);
 // true
+```
+
+### wrapped values {#wrapped}
+
+Every function except timer and wait can also be called on a wrapped value, with the same result.
+
+```javascript Example of a wrapped value
+import doublescore, { clone } from 'doublescore';
+
+const value = { tea: [1, 2] };
+
+console.log(doublescore(value).clone(), clone(value));
+// { tea: [ 1, 2 ] } { tea: [ 1, 2 ] }
 ```

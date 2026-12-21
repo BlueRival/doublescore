@@ -1,3 +1,7 @@
+## 2.0.38 - 2026-12-21
+
+- Docs: the website shows the examples page again, with the wrapped-value example as its own step.
+
 ## 2.0.37 - 2026-12-21
 
 - Docs: the README and the examples page show code in code blocks, and the changes from version 1 show the old and new code side by side.
