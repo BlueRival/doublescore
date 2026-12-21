@@ -70,8 +70,12 @@ const doublescore = require('doublescore');
 const { clone, mixin } = doublescore;
 ```
 
-Each function is a named export, and a member of the default export. `doublescore(value)` gives the same functions
-with `value` as their first argument: `doublescore(config).mixin(overrides)` is `mixin(config, overrides)`.
+Each function is a named export, and a member of the default export. A wrapped value gives the same functions with
+that value as their first argument:
+
+```typescript
+doublescore(config).mixin(overrides); // the same as mixin(config, overrides)
+```
 
 The types are exported too: `Value`, `TypeName`, `Path`, `Visitor` and `Wrapped`. With `require`, name them as
 `doublescore.Value` and so on.
@@ -140,28 +144,32 @@ Both throw a TypeError for an instance of a class and for a circular structure.
 
 ### getType()
 
-| Value                                 | `getType(value)`             |
-| ------------------------------------- | ---------------------------- |
-| `null`                                | `'null'`                     |
-| `undefined`                           | `'undefined'`                |
-| `[]`                                  | `'array'`                    |
-| `new Date()`                          | `'date'`                     |
-| `/x/`                                 | `'regex'`                    |
-| `1`, `0`, `-1`, `1.0`, `10n`          | `'integer'`                  |
-| `1.5`, `-1.5`                         | `'float'`                    |
-| `Infinity`, `-Infinity`               | `'infinity'`                 |
-| `NaN`                                 | `'not-a-number'`             |
-| `new Number(1.5)`                     | as for the number: `'float'` |
-| any other object                      | `'object'`                   |
-| a string, boolean, symbol or function | as `typeof`                  |
+```typescript
+getType(null); // 'null'
+getType(undefined); // 'undefined'
+getType([]); // 'array'
+getType(new Date()); // 'date'
+getType(/x/); // 'regex'
+getType(1); // 'integer', as for 0, -1, 1.0 and 10n
+getType(1.5); // 'float', as for -1.5
+getType(-Infinity); // 'infinity', as for Infinity
+getType(NaN); // 'not-a-number'
+getType(new Number(1.5)); // as for the number: 'float'
+getType({}); // 'object', as for any other object
+getType('x'); // 'string': a string, boolean, symbol or function as typeof names it
+```
 
 `1.0` is `'integer'`: JavaScript stores it as the same number as `1`.
 
 ### isArray(), isNumber() and isObject()
 
-- `isArray(value)` is true for an array.
-- `isNumber(value)` is true for a number that is not `NaN`. `Infinity` is a number.
-- `isObject(value)` is true for any object that is not an array, a Number object or `null`: a date is an object.
+```typescript
+isArray([]); // true for an array
+isNumber(Infinity); // true for a number that is not NaN
+isNumber(NaN); // false
+isObject(new Date()); // true for any object that is not an array, a Number object or null
+isObject([]); // false
+```
 
 ### timer()
 
@@ -188,26 +196,114 @@ await wait(250); // resolves after 250 ms
 Version 2 is a rewrite in strict TypeScript: each function returns the type of its input, and a wrong use fails to
 compile. What changes when you move from version 1:
 
-| Change                        | Version 1                           | Version 2                                 |
-| ----------------------------- | ----------------------------------- | ----------------------------------------- |
-| Import                        | `import * as __ from 'doublescore'` | `import doublescore from 'doublescore'`   |
-| `require()`                   | Works                               | Works the same                            |
-| Return types                  | `any`                               | The type of the input                     |
-| `mixin()` sources             | Not checked                         | Checked against the target                |
-| `iterate()`                   | Several values: `iterate(a, b, fn)` | One value: `iterate(value, visit)`        |
-| `flatten()`                   | `__.iterate.flatten()`              | `flatten()`                               |
-| `clone()` of a class instance | A plain object                      | TypeError, as for a Map or a Set          |
-| `clone()` of a RegExp         | An empty object                     | A RegExp                                  |
-| `clone()` with no prototype   | TypeError, unless empty             | Kept with no prototype                    |
-| `mixin()` on other targets    | Returns the last source             | TypeError, unless a plain object or array |
-| `mixin()` into a function     | Merges into it                      | A source replaces it                      |
-| Over 100 levels deep          | Throws                              | Works                                     |
-| Circular structure            | Throws the depth error              | TypeError that says it is circular        |
-| `getType(-Infinity)`          | `'integer'`                         | `'infinity'`                              |
-| Node.js                       | 10 and newer                        | 22.18.0 and newer                         |
+### Import
 
-Named imports also work: `import { clone } from 'doublescore'`. Version 1's `iterate()` paths start with the number of
-the argument; to get them, walk an array: `iterate([a, b], visit)`.
+```typescript
+// Version 1
+import * as __ from 'doublescore';
+
+// Version 2
+import doublescore from 'doublescore';
+import { clone } from 'doublescore';
+```
+
+`require()` works as before.
+
+### Types
+
+```typescript
+// Version 1
+const copy = __.clone(config); // any
+
+// Version 2
+const copy = clone(config); // the type of config
+mixin(defaults, { port: '80' }); // fails to compile: port is a number
+```
+
+Each function returns the type of its input, and `mixin()` checks each source against the target.
+
+### iterate()
+
+```typescript
+// Version 1
+__.iterate(a, b, visit); // each path starts with the number of the argument
+
+// Version 2
+iterate(value, visit); // each path starts inside value
+iterate([a, b], visit); // the paths of version 1
+```
+
+`iterate()` walks one value. To walk several and keep the paths of version 1, walk an array of them.
+
+### flatten()
+
+```typescript
+// Version 1
+__.iterate.flatten(a, b);
+__(a).iterate.flatten();
+
+// Version 2
+flatten(a, b);
+doublescore(a).flatten();
+```
+
+`flatten()` is a function of its own.
+
+### clone()
+
+```typescript
+// Version 1
+__.clone(new Point(1, 2)); // { x: 1, y: 2 }
+__.clone(/x/g); // {}
+__.clone(noPrototype); // throws a TypeError, unless it is empty
+
+// Version 2
+clone(new Point(1, 2)); // throws a TypeError, as for a Map or a Set
+clone(/x/g); // /x/g
+clone(noPrototype); // a copy with no prototype
+```
+
+Version 2 copies plain data only, and throws a TypeError for anything else.
+
+### mixin()
+
+```typescript
+// Version 1
+__.mixin(5, { a: 1 }); // { a: 1 }, the last source
+__.mixin({ run: fn }, { run: { retries: 3 } }); // merges retries into fn
+
+// Version 2
+mixin(5, { a: 1 }); // throws a TypeError
+mixin({ run: fn }, { run: other }); // { run: other }
+```
+
+The target must be a plain object or an array. A function is a value like any other: a source replaces it.
+
+### Depth
+
+```typescript
+// Version 1
+__.clone(deep); // throws "max clone depth of 100 reached" past 100 levels
+__.clone(circular); // throws the same error
+
+// Version 2
+clone(deep); // any depth
+clone(circular); // throws a TypeError that says it is circular
+```
+
+### getType()
+
+```typescript
+// Version 1
+__.getType(-Infinity); // 'integer'
+
+// Version 2
+getType(-Infinity); // 'infinity'
+```
+
+### Node.js
+
+Version 1 runs on Node.js 10 and newer, version 2 on Node.js 22.18.0 and newer.
 
 ## Versions and Support
 
