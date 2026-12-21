@@ -350,7 +350,7 @@ export function releasedPullRequest(
   const version = tag.startsWith('v')
     ? versionSchema.safeParse(tag.slice(1))
     : undefined;
-  if (version === undefined || !version.success) {
+  if (version?.success !== true) {
     throw new Error(`tag "${tag}" is not vX.Y.Z`);
   }
   const bases = new Set(['main', `main_v${String(version.data[0])}`]);
