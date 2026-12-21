@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.41 - 2026-12-21
+
+- Internal: the type of a wrapped value, Wrapped, is declared where the next TypeScript can name it. It is the same type.
+
 ## 2.0.40 - 2026-12-21
 
 - Internal: a release script is written so that the next version of the linter accepts it.
