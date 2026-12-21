@@ -187,22 +187,26 @@ await wait(250); // resolves after 250 ms
 Version 2 is a rewrite in strict TypeScript: each function returns the type of its input, and a wrong use fails to
 compile. What changes when you move from version 1:
 
-| Change                                          | Version 1                                                                                | Version 2                                                                                    |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Import                                          | `import * as __ from 'doublescore'`                                                      | `import doublescore from 'doublescore'` or `import { clone } from 'doublescore'`             |
-| `require`                                       | `require('doublescore')`                                                                 | Unchanged                                                                                    |
-| Types                                           | Every function takes and returns `any`                                                   | Each function returns the type of its input; `mixin()` checks each source against the target |
-| `iterate()`                                     | Walks several values: `__.iterate(a, b, fn)`; the path starts with the argument's number | Walks one value: `iterate(value, visit)`; for the old paths, use `iterate([a, b], visit)`    |
-| `flatten()`                                     | `__.iterate.flatten(...)`, `__(x).iterate.flatten()`                                     | `flatten(...)`, `doublescore(x).flatten()`                                                   |
-| `clone()` of a class instance                   | Copied as a plain object                                                                 | TypeError, as for a Map, a Set and anything else that is not plain data                      |
-| `clone()` of a regular expression               | Copied as an empty object                                                                | Copied as a regular expression                                                               |
-| `clone()` of an object with no prototype        | Throws a TypeError, unless it is empty                                                   | Copied with no prototype                                                                     |
-| `mixin()` target that is not an object or array | Returns the last source; `undefined` with no argument                                    | TypeError                                                                                    |
-| `mixin()` into a function                       | Merges into it                                                                           | A source replaces it                                                                         |
-| Depth                                           | Throws `max clone depth of 100 reached` past 100 levels                                  | Any depth                                                                                    |
-| Circular structure                              | Throws `max clone depth of 100 reached`                                                  | TypeError that says it is circular                                                           |
-| `getType(-Infinity)`                            | `'integer'`                                                                              | `'infinity'`                                                                                 |
-| Node.js                                         | 10 and newer                                                                             | 22.18.0 and newer                                                                            |
+| Change                        | Version 1                           | Version 2                                 |
+| ----------------------------- | ----------------------------------- | ----------------------------------------- |
+| Import                        | `import * as __ from 'doublescore'` | `import doublescore from 'doublescore'`   |
+| `require()`                   | Works                               | Works the same                            |
+| Return types                  | `any`                               | The type of the input                     |
+| `mixin()` sources             | Not checked                         | Checked against the target                |
+| `iterate()`                   | Several values: `iterate(a, b, fn)` | One value: `iterate(value, visit)`        |
+| `flatten()`                   | `__.iterate.flatten()`              | `flatten()`                               |
+| `clone()` of a class instance | A plain object                      | TypeError, as for a Map or a Set          |
+| `clone()` of a RegExp         | An empty object                     | A RegExp                                  |
+| `clone()` with no prototype   | TypeError, unless empty             | Kept with no prototype                    |
+| `mixin()` on other targets    | Returns the last source             | TypeError, unless a plain object or array |
+| `mixin()` into a function     | Merges into it                      | A source replaces it                      |
+| Over 100 levels deep          | Throws                              | Works                                     |
+| Circular structure            | Throws the depth error              | TypeError that says it is circular        |
+| `getType(-Infinity)`          | `'integer'`                         | `'infinity'`                              |
+| Node.js                       | 10 and newer                        | 22.18.0 and newer                         |
+
+Named imports also work: `import { clone } from 'doublescore'`. Version 1's `iterate()` paths start with the number of
+the argument; to get them, walk an array: `iterate([a, b], visit)`.
 
 ## Versions and Support
 
