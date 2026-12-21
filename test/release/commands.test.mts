@@ -330,7 +330,15 @@ describe('a release script that reads no repository, run as a command', () => {
   });
 });
 
-// A metrics file as the repository holds it, before a test run is recorded.
+// Comparable packages of 4000, 5000 and 6000 bytes: median 5000, ceiling 6250.
+const COMPARABLES = [
+  { name: 'a', version: '1.0.0', bytes: 4000, why: 'Merges objects.' },
+  { name: 'b', version: '1.0.0', bytes: 5000, why: 'Clones objects.' },
+  { name: 'c', version: '1.0.0', bytes: 6000, why: 'Merges objects.' },
+];
+
+// A metrics file as the repository holds it, before a test run is recorded. Its ceiling is
+// wrong, so the tests show that npm run metrics sets it from the comparable packages.
 const METRICS = JSON.stringify({
   coverage: { lines: 1, branches: 1, functions: 1, statements: 1 },
   tests: 1,
@@ -339,7 +347,7 @@ const METRICS = JSON.stringify({
   lintWarnings: 9,
   vulnerabilities: 9,
   scorecard: 1,
-  packageBytes: 9999,
+  size: { bytes: 9999, ceiling: 1, comparables: COMPARABLES },
 });
 
 // What a test run leaves in coverage/: vitest's coverage summary and its JSON report.
@@ -365,13 +373,13 @@ function writeTestRun(repo: string, branches: number, tests: number): void {
   );
 }
 
-// What npm pack --dry-run --json leaves in coverage/: the package and each file in it.
-function writePack(repo: string, size: number): void {
-  const files = [
-    { path: 'package.json', size: 700 },
-    { path: 'dist/index.js', size },
-  ];
-  write(repo, 'coverage/pack.json', JSON.stringify([{ name: 'x', files }]));
+// What npm pack --dry-run --json leaves in coverage/: the package and its unpacked size.
+function writePack(repo: string, unpackedSize: number): void {
+  write(
+    repo,
+    'coverage/pack.json',
+    JSON.stringify([{ name: 'x', unpackedSize, files: [] }]),
+  );
 }
 
 // What npm run metrics leaves in coverage/ besides the test run: the lint report, the audit
@@ -438,7 +446,7 @@ describe('a release script that reads a repository, run as a command', () => {
         lintWarnings: 2,
         vulnerabilities: 3,
         scorecard: 7.7,
-        packageBytes: 5000,
+        size: { bytes: 5000, ceiling: 6250, comparables: COMPARABLES },
       },
     );
   });
@@ -456,27 +464,44 @@ describe('a release script that reads a repository, run as a command', () => {
       status: 0,
       stdout: [
         '::notice::2 tests took 3 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
-        '::notice::The package is 5000 bytes, as .github/metrics.json records.',
+        '::notice::The package is 5000 bytes, under its ceiling of 6250, as .github/metrics.json records.',
         '',
       ].join('\n'),
       stderr: '',
     });
   });
 
-  it('metrics check fails when the package is larger than the file records', () => {
+  it('metrics check passes a package that grew but stays under its ceiling', () => {
     mkdirSync(join(repo, '.github'));
     write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
     writeHealthReports(repo);
     run('metrics.mts', ['write'], { cwd: repo, environment: {} });
-    writePack(repo, 5001);
+    writePack(repo, 6250);
+
+    const ran = run('metrics.mts', ['check'], { cwd: repo, environment: {} });
+
+    assert.equal(ran.status, 0, ran.stdout);
+    assert.match(
+      ran.stdout,
+      /::notice::The package is 6250 bytes, under its ceiling of 6250; /u,
+    );
+  });
+
+  it('metrics check fails when the package is above its ceiling', () => {
+    mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
+    writeTestRun(repo, 99.5, 2);
+    writeHealthReports(repo);
+    run('metrics.mts', ['write'], { cwd: repo, environment: {} });
+    writePack(repo, 6251);
 
     const ran = run('metrics.mts', ['check'], { cwd: repo, environment: {} });
 
     assert.equal(ran.status, 1);
     assert.match(
       ran.stdout,
-      /::error::The package grew from 5000 to 5001 bytes\./u,
+      /::error::The package is 6251 bytes, above its ceiling of 6250: /u,
     );
   });
 
@@ -496,7 +521,7 @@ describe('a release script that reads a repository, run as a command', () => {
       [
         '::error::Branch coverage changed from 99.5 to 100 percent. Run npm run metrics and commit .github/metrics.json.',
         '::notice::3 tests took 4.5 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
-        '::notice::The package is 5000 bytes, as .github/metrics.json records.',
+        '::notice::The package is 5000 bytes, under its ceiling of 6250, as .github/metrics.json records.',
         '',
       ].join('\n'),
     );

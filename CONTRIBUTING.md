@@ -23,8 +23,11 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
   problems, the known vulnerabilities in the dependencies, the OpenSSF Scorecard score, and the size of the package a
   user downloads. `npm test` fails when coverage drops below the coverage recorded there. Run `npm run metrics` after a
   change: it runs the tests, packs the package, runs the linter, `npm audit` and a Scorecard lookup, and records what
-  they measured. CI fails when the file does not hold the coverage it measures, or when the package is larger than the
-  file records. A larger package needs the maintainer's approval in the pull request.
+  they measured. CI fails when the file does not hold the coverage it measures, or when the package is above its size
+  ceiling. The package may grow below the ceiling with no approval. The ceiling is 125% of the median unpacked size
+  (`npm view <name> dist.unpackedSize`) of the comparable packages the file names, each with why it compares. Measure
+  them again, and choose them again, at each major version and when doublescore adds a feature they lack, then run
+  `npm run metrics`, which sets the ceiling from them.
 - `npm run typecheck:package` builds the package and checks its types as a user sees them, with the files in
   `test/consumer`: one loads doublescore with `require`, one with `import`. `test/consumer/misuse` holds wrong uses,
   each marked `// does not compile:`, and `lint/must-not-compile.mts` fails unless the compiler reports an error on
