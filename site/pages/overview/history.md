@@ -1,3 +1,7 @@
+## 2.0.39 - 2026-12-21
+
+- Internal: site/ is checked against every rule of the website's specification before a release.
+
 ## 2.0.38 - 2026-12-21
 
 - Docs: the website shows the examples page again, with the wrapped-value example as its own step.

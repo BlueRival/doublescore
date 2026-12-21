@@ -40,7 +40,8 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
   format, in `docs/oss-project-page.md`. Each `javascript` code block in `site/pages/overview/examples` is a program
   that `npm run test:real` runs with the packed package and no other package. The lines of a block that start with
   `// ` are what it must print, and it must print nothing else. So an example that fails, or shows output it does not
-  print, fails the real run.
+  print, fails the real run. `npm test` also checks the folder against every rule of that format, with
+  `lint/site.mts`, so a page the website would refuse fails before it is released.
 - `CHANGELOG.md` and `site/pages/overview/history.md` list the releases. Only the release bot writes them: see
   "Releases" below. Do not edit them by hand.
 - No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. `npm run lint`
