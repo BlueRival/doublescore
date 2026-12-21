@@ -6,11 +6,11 @@
 [![Security](https://github.com/BlueRival/doublescore/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/doublescore/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/doublescore/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/doublescore)
 [![npm](https://img.shields.io/npm/v/doublescore)](https://www.npmjs.com/package/doublescore)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/BlueRival/doublescore/blob/main/LICENSE)
 
 **Deep copy, merge and walk plain data, with types that follow your data.**
 
-[Documentation and examples](https://bluerival.com/oss/doublescore) · [Change log](CHANGELOG.md)
+[Documentation and examples](https://bluerival.com/oss/doublescore) · [Change log](https://github.com/BlueRival/doublescore/blob/main/CHANGELOG.md)
 
 doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions. It is for JavaScript and
 TypeScript code that handles configuration, options and JSON.
@@ -219,13 +219,13 @@ the argument; to get them, walk an array: `iterate([a, b], visit)`.
 
 ## Contribute
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to build and test doublescore, how to open a pull request, who may merge
+[CONTRIBUTING.md](https://github.com/BlueRival/doublescore/blob/main/CONTRIBUTING.md) says how to build and test doublescore, how to open a pull request, who may merge
 it, and how a change is released.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+See [SECURITY.md](https://github.com/BlueRival/doublescore/blob/main/SECURITY.md) to report a vulnerability.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/BlueRival/doublescore/blob/main/LICENSE).
