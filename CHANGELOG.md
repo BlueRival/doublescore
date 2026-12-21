@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.28 - 2026-12-21
+
+- Fixed: mixin() accepts a source that gives part of a nested object, as the README shows.
+
 ## 2.0.27 - 2026-12-21
 
 - The README on npm and GitHub has a Quick start example, a table of the functions, and a list of the changes from version 1.
