@@ -7,7 +7,7 @@
   },
   "tests": 320,
   "testSeconds": 12.5,
-  "releaseMinutes": 20,
+  "releaseMinutes": 6,
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "scorecard": 9.6,
