@@ -10,11 +10,10 @@
 
 **Deep copy, merge and walk plain data, with types that follow your data.**
 
-[Documentation](https://bluerival.com/oss/doublescore) · [npm](https://www.npmjs.com/package/doublescore) ·
-[Change log](CHANGELOG.md)
+[Documentation and examples](https://bluerival.com/oss/doublescore) · [Change log](CHANGELOG.md)
 
-doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions, nested as deep as
-you like. It is for JavaScript and TypeScript code that handles configuration, options and JSON.
+doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions. It is for JavaScript and
+TypeScript code that handles configuration, options and JSON.
 
 - **Typed:** each function returns the type it is given.
 - **Safe:** no function changes its input.
@@ -45,8 +44,6 @@ const options = mixin(defaults, { port: 8080 });
 
 const copy = clone(options); // a deep copy, typed like options
 ```
-
-More examples, run against every release: https://bluerival.com/oss/doublescore
 
 ## Functions
 
@@ -188,7 +185,7 @@ await wait(250); // resolves after 250 ms
 ## Version 2
 
 Version 2 is a rewrite in strict TypeScript. Each function returns the type of its input, and wrong uses fail to
-compile. It needs Node.js 22.18.0 or newer.
+compile.
 
 What changes for your code when you move from version 1:
 
