@@ -5,7 +5,7 @@ import {
   type Path as PathType,
   type Visitor as VisitorType,
 } from './iterate';
-import { mixin } from './mixin';
+import { mixin, type Patch } from './mixin';
 import timer from './timer';
 import {
   getType,
@@ -26,7 +26,7 @@ interface WrappedType<T> {
   readonly isNumber: () => boolean;
   readonly isObject: () => boolean;
   readonly iterate: (visit: VisitorType) => void;
-  readonly mixin: (...sources: readonly Partial<T>[]) => T;
+  readonly mixin: (...sources: readonly Patch<T>[]) => T;
 }
 
 /** Each function of doublescore, applied to value. */

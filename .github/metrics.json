@@ -1,7 +1,7 @@
 {
   "coverage": {
     "lines": 100,
-    "branches": 99.03,
+    "branches": 100,
     "functions": 100,
     "statements": 100
   },
@@ -11,5 +11,5 @@
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "scorecard": 9.6,
-  "packageBytes": 34603
+  "packageBytes": 35229
 }

@@ -31,11 +31,7 @@ export function isContainer(value: object): boolean {
  * Sets a field as data of the object itself. Assignment would call a setter instead, such as
  * the one Object.prototype has for __proto__.
  */
-export function setField<T extends object, K extends keyof T>(
-  target: T,
-  key: K,
-  value: T[K],
-): void {
+export function setField(target: object, key: string, value: Value): void {
   Object.defineProperty(target, key, {
     value,
     writable: true,
@@ -48,13 +44,9 @@ export function setField<T extends object, K extends keyof T>(
 export function ownKeys<T extends object>(
   container: T,
 ): Extract<keyof T, string>[] {
-  const keys: Extract<keyof T, string>[] = [];
-  for (const key in container) {
-    if (Object.hasOwn(container, key)) {
-      keys.push(key);
-    }
-  }
-  return keys;
+  return Object.keys(container).filter((key): key is Extract<keyof T, string> =>
+    Object.hasOwn(container, key),
+  );
 }
 
 /** The containers on the way from the root of a walk to the one in work. One for each walk. */
