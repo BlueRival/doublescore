@@ -79,7 +79,9 @@ const scorecardSchema = z.object({ score: z.number().min(0).max(10) });
 // npm pack --dry-run --json: one entry for the one package, with its unpacked size: the
 // measure npm gives every published package as dist.unpackedSize.
 const packSchema = z.tuple([
-  z.object({ unpackedSize: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }),
+  z.object({
+    unpackedSize: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  }),
 ]);
 
 const readText = (file: string): string => readFileSync(file, 'utf8');

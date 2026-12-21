@@ -99,7 +99,10 @@ export const metricsFileSchema = z.object({
           name: z.string().min(1).max(MAX_TEXT),
           version: z.string().min(1).max(MAX_TEXT),
           bytes,
-          why: z.string().min(1).max(MAX_TEXT * 4),
+          why: z
+            .string()
+            .min(1)
+            .max(MAX_TEXT * 4),
         }),
       )
       .min(MIN_COMPARABLES)
@@ -190,7 +193,9 @@ const PERCENT = 100;
 
 /** 125 percent of the median size of the comparable packages, in whole bytes. */
 export function sizeCeiling(comparables: readonly Comparable[]): number {
-  const sizes = comparables.map((comparable) => comparable.bytes).toSorted((a, b) => a - b);
+  const sizes = comparables
+    .map(comparable => comparable.bytes)
+    .toSorted((a, b) => a - b);
   const middle = Math.floor(sizes.length / 2);
   const median =
     sizes.length % 2 === 1
