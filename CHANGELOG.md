@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.35 - 2026-12-21
+
+- Docs: the README's links to repository files work on the npm page.
+
 ## 2.0.34 - 2026-12-21
 
 - Docs: the README shows the changes from version 1 to version 2 as a table.
