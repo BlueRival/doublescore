@@ -30,4 +30,37 @@ iterate({ a: [1, 2] }, (leaf: Value, path: Path) => {
 });
 
 const wrapped: typeof defaults = __(defaults).mixin({ port: 1 });
-console.error(merged, copy, type, flags, elapsed, paused, leaves, wrapped);
+
+// A source gives any part of the target, at any depth: the example of the README.
+interface Options {
+  readonly port: number;
+  readonly db: { readonly host: string; readonly pool: number };
+  readonly hosts: readonly { readonly name: string; readonly weight: number }[];
+  readonly started: Date;
+}
+const options: Options = {
+  port: 80,
+  db: { host: 'localhost', pool: 5 },
+  hosts: [{ name: 'a', weight: 1 }],
+  started: new Date(0),
+};
+const deep: Options = mixin(
+  options,
+  { port: 8080 },
+  { db: { host: 'db.example.com' } },
+  { hosts: [{ name: 'b', weight: 2 }] },
+  { started: new Date(1) },
+);
+const deepWrapped: Options = __(options).mixin({ db: { pool: 10 } });
+console.error(
+  merged,
+  copy,
+  type,
+  flags,
+  elapsed,
+  paused,
+  leaves,
+  wrapped,
+  deep,
+  deepWrapped,
+);
