@@ -184,33 +184,29 @@ await wait(250); // resolves after 250 ms
 
 ## Version 2
 
-Version 2 is a rewrite in strict TypeScript. Each function returns the type of its input, and wrong uses fail to
-compile.
+Version 2 is a rewrite in strict TypeScript: each function returns the type of its input, and a wrong use fails to
+compile. What changes when you move from version 1:
 
-What changes for your code when you move from version 1:
+| Change                        | Version 1                           | Version 2                                 |
+| ----------------------------- | ----------------------------------- | ----------------------------------------- |
+| Import                        | `import * as __ from 'doublescore'` | `import doublescore from 'doublescore'`   |
+| `require()`                   | Works                               | Works the same                            |
+| Return types                  | `any`                               | The type of the input                     |
+| `mixin()` sources             | Not checked                         | Checked against the target                |
+| `iterate()`                   | Several values: `iterate(a, b, fn)` | One value: `iterate(value, visit)`        |
+| `flatten()`                   | `__.iterate.flatten()`              | `flatten()`                               |
+| `clone()` of a class instance | A plain object                      | TypeError, as for a Map or a Set          |
+| `clone()` of a RegExp         | An empty object                     | A RegExp                                  |
+| `clone()` with no prototype   | TypeError, unless empty             | Kept with no prototype                    |
+| `mixin()` on other targets    | Returns the last source             | TypeError, unless a plain object or array |
+| `mixin()` into a function     | Merges into it                      | A source replaces it                      |
+| Over 100 levels deep          | Throws                              | Works                                     |
+| Circular structure            | Throws the depth error              | TypeError that says it is circular        |
+| `getType(-Infinity)`          | `'integer'`                         | `'infinity'`                              |
+| Node.js                       | 10 and newer                        | 22.18.0 and newer                         |
 
-- **Import.** `import * as __ from 'doublescore'` becomes `import doublescore from 'doublescore'`, or named imports:
-  `import { clone } from 'doublescore'`. `require('doublescore')` works as before.
-- **Types.** In version 1 every function takes and returns `any`. In version 2 each function returns the type of its
-  input, and `mixin()` checks each source against the target.
-- **iterate().** Version 1 walks several values, `__(a, b).iterate(fn)` and `__.iterate(a, b, fn)`, and the path
-  starts with the number of the argument. `iterate(value, visit)` walks one value, and the path starts inside it. For
-  the version 1 paths, walk an array: `iterate([a, b], visit)`.
-- **flatten().** `__.iterate.flatten(...)` and `__(x).iterate.flatten()` become `flatten(...)` and
-  `doublescore(x).flatten()`.
-- **clone().** Version 1 copies an instance of a class as a plain object, and a regular expression as an empty
-  object. Version 2 copies a regular expression as a regular expression, keeps an object with no prototype without
-  one, and throws a TypeError for an instance of a class, a Map, a Set or any other object that is not plain data.
-- **mixin() targets.** Version 1 returns the last source when the target is not an object or array, and `undefined`
-  with no argument. Version 2 throws a TypeError when the target is not a plain object or an array. It needs a
-  target.
-- **mixin() and functions.** Version 1 merges into a function. In version 2 a function is a value like any other: a
-  source replaces it.
-- **Depth.** Version 1 throws `max clone depth of 100 reached` for a structure more than 100 levels deep, and the
-  same for a circular one. In version 2 any depth works, and a circular structure throws a TypeError that says it is
-  circular.
-- **getType(-Infinity)** is `'integer'` in version 1 and `'infinity'` in version 2.
-- **Node.js.** Version 1 runs on Node.js 10 and newer, version 2 on Node.js 22.18.0 and newer.
+Named imports also work: `import { clone } from 'doublescore'`. Version 1's `iterate()` paths start with the number of
+the argument; to get them, walk an array: `iterate([a, b], visit)`.
 
 ## Versions and Support
 
