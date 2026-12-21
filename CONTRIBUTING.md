@@ -46,7 +46,7 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
 - No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. `npm run lint`
   fails on each of them, and on any comment that switches a lint rule or the type check off. A rule changes only in
   `.oxlintrc.json` or `tsconfig.json`.
-- A commit formats, lints and type checks.
+- A commit formats, lints and type checks. CI fails on a file Prettier would change: `npm run format:check`.
 
 ## Open a pull request
 
