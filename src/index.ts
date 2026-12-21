@@ -17,20 +17,8 @@ import {
 import wait from './wait';
 import type { Value as ValueType } from './walk';
 
-/** Each function of doublescore, applied to the value given to doublescore(). */
-interface WrappedType<T> {
-  readonly clone: () => T;
-  readonly flatten: () => ValueType[];
-  readonly getType: () => TypeNameType;
-  readonly isArray: () => boolean;
-  readonly isNumber: () => boolean;
-  readonly isObject: () => boolean;
-  readonly iterate: (visit: VisitorType) => void;
-  readonly mixin: (...sources: readonly Patch<T>[]) => T;
-}
-
 /** Each function of doublescore, applied to value. */
-function wrap<T>(value: T): WrappedType<T> {
+function wrap<T>(value: T): doublescore.Wrapped<T> {
   return {
     clone: () => clone(value),
     flatten: () => flatten(value),
@@ -66,7 +54,17 @@ namespace doublescore {
   export type TypeName = TypeNameType;
   export type Value = ValueType;
   export type Visitor = VisitorType;
-  export type Wrapped<T> = WrappedType<T>;
+  /** Each function of doublescore, applied to the value given to doublescore(). */
+  export interface Wrapped<T> {
+    readonly clone: () => T;
+    readonly flatten: () => ValueType[];
+    readonly getType: () => TypeNameType;
+    readonly isArray: () => boolean;
+    readonly isNumber: () => boolean;
+    readonly isObject: () => boolean;
+    readonly iterate: (visit: VisitorType) => void;
+    readonly mixin: (...sources: readonly Patch<T>[]) => T;
+  }
 }
 
 // `export =` makes module.exports the function itself, so require('doublescore') is the

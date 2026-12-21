@@ -9,6 +9,8 @@ const type: __.TypeName = __.getType(1.5);
 const flags: boolean[] = [__.isArray([]), __.isNumber(1), __.isObject({})];
 const elapsed: number = __.timer()();
 const paused: Promise<void> = __.wait(1);
+// The type of a wrapped value can be named.
+const wrapper: __.Wrapped<object> = __({});
 const leaves: __.Value[] = __.flatten([1, [2, 3]]);
 
 __.iterate({ a: [1, 2] }, (leaf: __.Value, path: __.Path) => {
@@ -23,5 +25,5 @@ console.error(
   elapsed,
   paused,
   leaves,
-  __({}).isObject(),
+  wrapper.isObject(),
 );

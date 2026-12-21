@@ -14,6 +14,7 @@ import __, {
   type Path,
   type TypeName,
   type Value,
+  type Wrapped,
 } from 'doublescore';
 
 const defaults = { port: 80, db: { host: 'localhost' } };
@@ -29,7 +30,9 @@ iterate({ a: [1, 2] }, (leaf: Value, path: Path) => {
   console.error(leaf, path);
 });
 
-const wrapped: typeof defaults = __(defaults).mixin({ port: 1 });
+// The type of a wrapped value can be named.
+const wrapper: Wrapped<typeof defaults> = __(defaults);
+const wrapped: typeof defaults = wrapper.mixin({ port: 1 });
 
 // A source gives any part of the target, at any depth: the example of the README.
 interface Options {
