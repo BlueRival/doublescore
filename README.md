@@ -6,21 +6,19 @@
 [![npm](https://img.shields.io/npm/v/doublescore)](https://www.npmjs.com/package/doublescore)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions, nested as deep as
-you like. It has no dependencies, and each function returns the type it is given.
+<p align="center">
+  <img src="https://bluerival.com/oss/doublescore/_assets/_mascot/icon_center_300.png" alt="The doublescore magpie" width="160">
+</p>
 
-- `clone(value)` makes a deep copy.
-- `mixin(target, ...sources)` merges sources into a deep copy of target: defaults and overrides in one call.
-- `iterate(value, visit)` calls `visit` for each leaf, with its path. `flatten(...values)` lists the leaves.
-- `getType(value)` is `typeof` with finer answers: `'array'`, `'date'`, `'integer'`, `'float'` and more.
-- `isArray`, `isNumber` and `isObject` answer one question each.
-- `timer()` measures elapsed milliseconds. `wait(ms)` resolves after `ms` milliseconds.
+<p align="center"><b>Deep copy, merge and walk plain data, with types that follow your data.</b></p>
+
+doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions, nested as deep as
+you like. It is for JavaScript and TypeScript code that handles configuration, options and JSON. It has no
+dependencies, and each function returns the type it is given.
 
 No function changes its input. None calls itself, so the depth of a structure is limited only by memory. A circular
 structure, or an object that is not plain data, such as an instance of a class or a Map, throws a TypeError that
 says why.
-
-Home page: https://bluerival.com/oss/doublescore
 
 ## Install
 
@@ -29,6 +27,34 @@ npm install doublescore
 ```
 
 doublescore runs on Node.js 22.18.0 and newer.
+
+## Quick start
+
+```typescript
+import { clone, mixin } from 'doublescore';
+
+const defaults = { port: 80, db: { host: 'localhost', pool: 5 } };
+
+const options = mixin(defaults, { port: 8080 });
+// { port: 8080, db: { host: 'localhost', pool: 5 } }, and defaults is unchanged
+
+const copy = clone(options); // a deep copy, typed like options
+```
+
+More examples, run against every release: https://bluerival.com/oss/doublescore
+
+## Functions
+
+| Function                                                            | What it does                                                                 |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [`clone`](#clone)                                                   | Makes a deep copy.                                                           |
+| [`mixin`](#mixin)                                                   | Merges sources into a deep copy of a target: defaults and overrides at once. |
+| [`iterate`](#iterate-and-flatten)                                   | Calls a function for each leaf, with its path.                               |
+| [`flatten`](#iterate-and-flatten)                                   | Lists the leaves.                                                            |
+| [`getType`](#gettype)                                               | `typeof` with finer answers: `'array'`, `'date'`, `'integer'`, `'float'`.    |
+| [`isArray`, `isNumber`, `isObject`](#isarray-isnumber-and-isobject) | Answer one question each.                                                    |
+| [`timer`](#timer)                                                   | Measures elapsed milliseconds.                                               |
+| [`wait`](#wait)                                                     | Resolves after a number of milliseconds.                                     |
 
 ## Usage
 
@@ -161,18 +187,28 @@ compile. It needs Node.js 22.18.0 or newer.
 
 What changes for your code when you move from version 1:
 
-| Version 1                                                                                                                     | Version 2                                                                                                                                                                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `import * as __ from 'doublescore'`                                                                                           | `import doublescore from 'doublescore'`, or named imports: `import { clone } from 'doublescore'`. `require('doublescore')` works as before.                                                                               |
-| Every function takes and returns `any`.                                                                                       | Each function returns the type of its input, and `mixin()` checks each source against the target.                                                                                                                         |
-| `__(a, b).iterate(fn)` and `__.iterate(a, b, fn)` walk several values. The path starts with the number of the argument.       | `iterate(value, visit)` walks one value, and the path starts inside it. For the version 1 paths, walk an array: `iterate([a, b], visit)`.                                                                                 |
-| `__.iterate.flatten(...)` and `__(x).iterate.flatten()`                                                                       | `flatten(...)` and `doublescore(x).flatten()`.                                                                                                                                                                            |
-| `clone()` copies an instance of a class as a plain object, and a regular expression as an empty object.                       | `clone()` copies a regular expression as a regular expression, keeps an object with no prototype without one, and throws a TypeError for an instance of a class, a Map, a Set or any other object that is not plain data. |
-| `mixin()` of a target that is not an object or array returns the last source. `mixin()` with no argument returns `undefined`. | `mixin()` throws a TypeError when the target is not a plain object or an array. It needs a target.                                                                                                                        |
-| `mixin()` merges into a function.                                                                                             | A function is a value like any other: a source replaces it.                                                                                                                                                               |
-| A structure more than 100 levels deep throws `max clone depth of 100 reached`, and a circular one throws the same.            | Any depth works. A circular structure throws a TypeError that says it is circular.                                                                                                                                        |
-| `getType(-Infinity)` is `'integer'`.                                                                                          | `'infinity'`.                                                                                                                                                                                                             |
-| Runs on Node.js 10 and newer.                                                                                                 | Runs on Node.js 22.18.0 and newer.                                                                                                                                                                                        |
+- **Import.** `import * as __ from 'doublescore'` becomes `import doublescore from 'doublescore'`, or named imports:
+  `import { clone } from 'doublescore'`. `require('doublescore')` works as before.
+- **Types.** In version 1 every function takes and returns `any`. In version 2 each function returns the type of its
+  input, and `mixin()` checks each source against the target.
+- **iterate().** Version 1 walks several values, `__(a, b).iterate(fn)` and `__.iterate(a, b, fn)`, and the path
+  starts with the number of the argument. `iterate(value, visit)` walks one value, and the path starts inside it. For
+  the version 1 paths, walk an array: `iterate([a, b], visit)`.
+- **flatten().** `__.iterate.flatten(...)` and `__(x).iterate.flatten()` become `flatten(...)` and
+  `doublescore(x).flatten()`.
+- **clone().** Version 1 copies an instance of a class as a plain object, and a regular expression as an empty
+  object. Version 2 copies a regular expression as a regular expression, keeps an object with no prototype without
+  one, and throws a TypeError for an instance of a class, a Map, a Set or any other object that is not plain data.
+- **mixin() targets.** Version 1 returns the last source when the target is not an object or array, and `undefined`
+  with no argument. Version 2 throws a TypeError when the target is not a plain object or an array. It needs a
+  target.
+- **mixin() and functions.** Version 1 merges into a function. In version 2 a function is a value like any other: a
+  source replaces it.
+- **Depth.** Version 1 throws `max clone depth of 100 reached` for a structure more than 100 levels deep, and the
+  same for a circular one. In version 2 any depth works, and a circular structure throws a TypeError that says it is
+  circular.
+- **getType(-Infinity)** is `'integer'` in version 1 and `'infinity'` in version 2.
+- **Node.js.** Version 1 runs on Node.js 10 and newer, version 2 on Node.js 22.18.0 and newer.
 
 ## Versions and Support
 
