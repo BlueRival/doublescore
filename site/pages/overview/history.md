@@ -1,3 +1,7 @@
+## 2.0.36 - 2026-12-21
+
+- Docs: the README shows the package's Socket score.
+
 ## 2.0.35 - 2026-12-21
 
 - Docs: the README's links to repository files work on the npm page.
