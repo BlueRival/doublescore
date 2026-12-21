@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.32 - 2026-12-21
+
+- Internal: CI checks the formatting of every file.
+
 ## 2.0.31 - 2026-12-21
 
 - Internal: the package size has a ceiling of 125% of comparable packages, in place of a ratchet.
