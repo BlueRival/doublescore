@@ -113,6 +113,23 @@ describe('site/, checked against the specification of the website', () => {
     ).toEqual([]);
   });
 
+  it('takes a badge, a paragraph of 260 characters, and a quoted or unnumbered "about"', () => {
+    expect(
+      siteProblems(
+        withProject(
+          'badges: [{ text: CI, picture: "https://x.example/a.svg", href: "https://x.example" }]',
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      siteProblems(
+        withPoints(
+          `${'a'.repeat(260)}\n\nThey said <b>"about 5 minutes"</b>. Read about caches.`,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   // Each case breaks one rule, and the problem must name it.
   it.each([
     // Section 1: the folder.
@@ -218,6 +235,23 @@ describe('site/, checked against the specification of the website', () => {
       }),
       'An em dash',
     ],
+    [
+      'a text field of two lines',
+      withProject('pronounced: "one\\ntwo"'),
+      'without a line break',
+    ],
+    [
+      'a badge whose picture is a file',
+      withProject('badges: [{ text: CI, picture: ci.svg, href: /oss }]'),
+      'at badges[0].picture',
+    ],
+    [
+      'a badge with an unknown field',
+      withProject(
+        'badges: [{ text: CI, picture: "https://x.example/a.svg", href: /oss, size: 2 }]',
+      ),
+      'Unrecognized key: "size"',
+    ],
     // Section 5: page.yaml.
     [
       'a page type other than overview',
@@ -306,6 +340,52 @@ describe('site/, checked against the specification of the website', () => {
     ['struck text', withPoints('This is ~~gone~~.'), 'inside a line'],
     ['a curly quote', withPoints('It is \u201Cfast\u201D.'), 'A curly quote'],
     ['an emoji', withPoints('It is fast \u{1F680}.'), 'An emoji'],
+    // Section 2, step 5: the rules of a built page.
+    [
+      'a paragraph of 261 characters',
+      withPoints('a'.repeat(261)),
+      'a paragraph has 261 characters',
+    ],
+    [
+      'a paragraph of 261 characters in the release history',
+      withHistory(`## 1.0.0 - 2026-12-17\n\n${'a'.repeat(261)}\n`),
+      'a paragraph has 261 characters',
+    ],
+    [
+      'a lead of 261 characters',
+      withPage(`hero: { title: T, lead: ${'a'.repeat(261)} }`),
+      'a paragraph has 261 characters',
+    ],
+    [
+      'a softened number',
+      withPoints('It takes about 5 minutes.'),
+      '"about 5" softens',
+    ],
+    ['a phone number', withPoints('Call 303-555-0100.'), 'a phone number'],
+    ['a main heading', withPoints('# Main'), 'has a main heading'],
+    [
+      'a link that sets its target',
+      withPoints('<a href="https://x.example" target="_blank">x</a>'),
+      'a link sets its target',
+    ],
+    [
+      'text that explains a link',
+      withPoints('This link opens the guide.'),
+      'explains what a button or a link does',
+    ],
+    ['qBasic with a capital Q', withPoints('It runs QBasic.'), 'capital Q'],
+    [
+      'an unclear button in page.yaml',
+      withPage(
+        'hero: { title: T, lead: L, actions: [{ text: Get it, href: /oss }] }',
+      ),
+      'the label of a button',
+    ],
+    [
+      'an unclear button in HTML',
+      withPoints('<a class="br-button" href="/oss">Click <b>here</b></a>'),
+      'the label of a button',
+    ],
     // Section 6: an example.
     [
       'an example with two paragraphs',

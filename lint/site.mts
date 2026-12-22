@@ -1,13 +1,14 @@
 // Checks site/, the project's folder for its pages on the website, against the website's
 // specification of the folder: docs/oss-project-page.md in BlueRival/website, version 2. Each
 // rule the folder can break gives a problem here, so a folder the website would refuse fails
-// test/lint/site.test.mts before it is released. The Markdown rules are in site-markdown.mts.
+// test/lint/site.test.mts before it is released. The Markdown rules are in site-markdown.mts,
+// and the rules of a built page in site-page.mts.
 //
 // It checks what the folder holds today: project.yaml, the overview page, its examples (side
 // by side or written as a guide) and its release history. A further page and a website part
-// are refused until their rules are added here. Two rules need the website itself and are not checked: that the mascot is in the
-// website's catalog and free, and that the folder name in the website's oss-sources.yaml is
-// the name in lower case.
+// are refused until their rules are added here. Two rules of the folder need the website itself
+// and are not checked: that the mascot is in the website's catalog and free, and that the
+// folder name in the website's oss-sources.yaml is the name in lower case.
 
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,6 +25,11 @@ import {
   sectionIds,
 } from './site-markdown.mts';
 import type { PublicFiles } from './site-markdown.mts';
+import {
+  labelProblems,
+  pageLineProblems,
+  pageTextProblems,
+} from './site-page.mts';
 
 /** The files of the folder, by their path inside it, each with its text. */
 export type Files = ReadonlyMap<string, string>;
@@ -105,6 +111,16 @@ function readYaml<T>(
     : { problems: [`${source}:\n${z.prettifyError(read.error)}`] };
 }
 
+/** The problems of a text field of YAML, as Markdown and on the built page. */
+function fieldProblems(
+  text: string | undefined,
+  source: string,
+): readonly string[] {
+  return text === undefined
+    ? []
+    : [...inlineProblems(text, source), ...pageLineProblems(text, source)];
+}
+
 function projectProblems(files: Files): readonly string[] {
   const { value, problems } = readYaml(
     Project,
@@ -120,7 +136,7 @@ function projectProblems(files: Files): readonly string[] {
       value.tag_line,
       value.summary,
       ...Object.values(value.requirements ?? {}),
-    ].flatMap(text => inlineProblems(text, PROJECT)),
+    ].flatMap(text => fieldProblems(text, PROJECT)),
     ...(value.pages ?? []).map(
       page => `${PROJECT}: pages names ${page}, which has no folder.`,
     ),
@@ -131,26 +147,41 @@ function projectProblems(files: Files): readonly string[] {
   return found;
 }
 
+/** The problems of the links from the top of the page to its sections. */
+function contentsProblems(
+  contents: readonly Readonly<{ id: string; label?: string | undefined }>[],
+  points: string,
+): readonly string[] {
+  const ids = sectionIds(points);
+  return contents
+    .filter(item => item.label === undefined && !ids.includes(item.id))
+    .map(
+      item =>
+        `${PAGE}: contents names the section ${item.id}, which overview.md does not have.`,
+    );
+}
+
 function pageProblems(files: Files): readonly string[] {
   const { value, problems } = readYaml(Overview, files.get(PAGE) ?? '', PAGE);
   if (value === undefined) {
     return problems;
   }
   const { hero } = value;
-  const texts =
-    hero === undefined ? [] : [hero.title, hero.lead, hero.said, hero.after];
-  const ids = sectionIds(files.get(POINTS) ?? '');
+  const loads = loadProblems(
+    value,
+    publicOf(files, `${OVERVIEW}public/`),
+    PAGE,
+  );
+  if (hero === undefined) {
+    return loads;
+  }
   return [
-    ...loadProblems(value, publicOf(files, `${OVERVIEW}public/`), PAGE),
-    ...texts.flatMap(text =>
-      text === undefined ? [] : inlineProblems(text, PAGE),
+    ...loads,
+    ...[hero.title, hero.lead, hero.said, hero.after].flatMap(text =>
+      fieldProblems(text, PAGE),
     ),
-    ...(hero?.contents ?? [])
-      .filter(item => item.label === undefined && !ids.includes(item.id))
-      .map(
-        item =>
-          `${PAGE}: contents names the section ${item.id}, which overview.md does not have.`,
-      ),
+    ...(hero.actions ?? []).flatMap(({ text }) => labelProblems(text, PAGE)),
+    ...contentsProblems(hero.contents ?? [], files.get(POINTS) ?? ''),
   ];
 }
 
@@ -312,7 +343,11 @@ function releaseHeadings(text: string): {
 
 function historyProblems(text: string): readonly string[] {
   const { days, problems } = releaseHeadings(text);
-  const found = [...problems, ...markdownProblems(text, HISTORY, undefined)];
+  const found = [
+    ...problems,
+    ...markdownProblems(text, HISTORY, undefined),
+    ...pageTextProblems(text, HISTORY),
+  ];
   const [first] = days;
   if (first === undefined && problems.length === 0) {
     found.push(`${HISTORY}: has no release.`);
@@ -331,6 +366,7 @@ function markdownFileProblems(files: Files): readonly string[] {
     .filter(([path]) => path === POINTS || EXAMPLE.test(path))
     .flatMap(([path, text]) => [
       ...markdownProblems(text, path, own),
+      ...pageTextProblems(text, path),
       ...(path === POINTS ? [] : exampleProblems(text, path)),
     ]);
 }
