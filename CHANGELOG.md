@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.47 - 2026-12-22
+
+- Internal: the packed package is tested on the oldest release of each supported Node.js line, 24.0.0 and 26.0.0 added.
+
 ## 2.0.46 - 2026-12-22
 
 - Internal: Socket checks the dependency changes of every pull request for supply chain attacks.
