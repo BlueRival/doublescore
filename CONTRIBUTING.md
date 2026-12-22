@@ -42,6 +42,8 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
   `// ` are what it must print, and it must print nothing else. So an example that fails, or shows output it does not
   print, fails the real run. `npm test` also checks the folder against every rule of that format, with
   `lint/site.mts`, so a page the website would refuse fails before it is released.
+  `badges` in `site/project.yaml` repeats the badges of the README, in the same order. A badge added to one is added to
+  the other in the same pull request; `npm test` compares them.
 - `CHANGELOG.md` and `site/pages/overview/history.md` list the releases. Only the release bot writes them: see
   "Releases" below. Do not edit them by hand.
 - No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. `npm run lint`

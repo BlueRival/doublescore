@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.44 - 2026-12-22
+
+- Internal: the project's website page shows the badges of the README.
+
 ## 2.0.43 - 2026-12-22
 
 - Internal: the check of the website folder covers every rule of the website's specification that the folder alone can break.
