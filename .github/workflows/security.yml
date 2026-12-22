@@ -45,6 +45,28 @@ jobs:
         with:
           category: /language:javascript-typescript
 
+  # The workflows are code too: CodeQL finds unsafe use of untrusted input, too broad
+  # permissions and other faults in them. A job of its own, so the name of the job above,
+  # which the rule set of the main branch requires, stays as it is.
+  codeql-actions:
+    name: Static analysis of the workflows (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: actions
+          build-mode: none
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:actions
+
   dependency-review:
     name: Dependency review
     if: github.event_name == 'pull_request'

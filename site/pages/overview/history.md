@@ -1,3 +1,7 @@
+## 2.0.45 - 2026-12-22
+
+- Internal: CodeQL scans the GitHub Actions workflows too.
+
 ## 2.0.44 - 2026-12-22
 
 - Internal: the project's website page shows the badges of the README.
