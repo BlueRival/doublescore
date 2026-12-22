@@ -1,3 +1,7 @@
+## 2.0.43 - 2026-12-22
+
+- Internal: the check of the website folder covers every rule of the website's specification that the folder alone can break.
+
 ## 2.0.42 - 2026-12-21
 
 - Internal: the release queue runs a check again when its failure is from an earlier turn, instead of dropping the pull request.
