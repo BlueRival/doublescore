@@ -1,3 +1,7 @@
+## 2.0.52 - 2026-12-22
+
+- Internal: the release queue can merge while a scanning service of another company is down, and reports it.
+
 ## 2.0.51 - 2026-12-22
 
 - The test coverage badge in the README shows the coverage of the latest release.
