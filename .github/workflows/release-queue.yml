@@ -16,9 +16,11 @@ name: Release queue
 # A push after the approval needs a new approval.
 #
 # The rule set "main" requires the check "Version". Only this queue sets it, on the commit it
-# made, so nothing reaches main outside the queue. The rule set "main review" requires a
-# review from a code owner, and the release bot may skip that rule, and only that one, on a
-# pull request. Every trigger runs this file as main has it.
+# made, so nothing reaches main outside the queue. Where the rule set requires "Outside
+# checks", this queue sets that one too, for the checks that other companies report:
+# outside-rules.mts says when it merges without one because its service is down. The rule set
+# "main review" requires a review from a code owner, and the release bot may skip that rule,
+# and only that one, on a pull request. Every trigger runs this file as main has it.
 #
 # The queue cannot push to a fork. For a pull request from a fork it pushes the approved
 # commit, put on main with its version commit, to the branch fork/<number> of this repository,
@@ -52,7 +54,9 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      statuses: write # the check "Version"
+      statuses: write # the checks "Version" and "Outside checks"
+      pull-requests: write # the comment about a merge without an outside check
+      issues: write # the issue about a merge without an outside check
       actions: write # runs again the checks that failed before this turn
     # One pull request at a time, in the order they came. A waiting run is never dropped.
     concurrency:
@@ -295,7 +299,7 @@ jobs:
       # holds until this pull request is merged, so the next one counts its version from this
       # release. A required check that failed in this turn ends it; a cancelled one waits,
       # because rerun.yml may run it again. A failure from an earlier turn, which GitHub still
-      # shows when this turn pushed no new commit, is run again once (check-rules.mts).
+      # shows when this turn pushed no new commit, is run again once (merge-rules.mts).
       - name: Merge when the checks pass
         id: wait
         if: steps.version.outputs.tip
@@ -304,9 +308,11 @@ jobs:
           PULL_REQUEST: ${{ steps.version.outputs.number }}
           TIP: ${{ steps.version.outputs.tip }}
           OLD: ${{ steps.pr.outputs.old }}
+          BASE_BRANCH: ${{ steps.pr.outputs.base }}
           SINCE: ${{ steps.version.outputs.since }}
-          # The release bot may not run workflows again; the workflow's own token may.
-          RERUN_TOKEN: ${{ github.token }}
+          # The release bot may not run workflows again or set a check; the workflow's own token
+          # may.
+          WORKFLOW_TOKEN: ${{ github.token }}
           TOOLS: ${{ github.workspace }}/tools/.github/scripts
         run: |
           rerun=false
@@ -342,31 +348,64 @@ jobs:
                 exit 0
                 ;;
             esac
+            # The checks the branch requires are read each time, so a change to the rules counts
+            # at once. One that has not reported yet is not in the list of checks: it waits.
+            required="$(gh api "repos/$REPO/rules/branches/$BASE_BRANCH" \
+              --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]')"
             # gh exits with 8 while a check is pending, and fails before the first check
             # reports: both wait.
-            checks="$(gh pr checks "$PULL_REQUEST" --repo "$REPO" --required --json name,bucket,startedAt,link 2>/dev/null)" || true
+            checks="$(gh pr checks "$PULL_REQUEST" --repo "$REPO" --json name,bucket,startedAt,completedAt,link 2>/dev/null)" || true
             [ -n "$checks" ] || checks='[]'
-            verdict="$(CHECKS="$checks" SINCE="$SINCE" RERUN="$rerun" node "$TOOLS/checks.mts")"
-            case "$verdict" in
+            readiness="$(REQUIRED="$required" CHECKS="$checks" SINCE="$SINCE" RERUN="$rerun" node "$TOOLS/merge-readiness.mts")"
+            case "$readiness" in
               "failed: "*)
-                echo "::error::Not merged: required checks failed: ${verdict#failed: }"
+                echo "::error::Not merged: required checks failed: ${readiness#failed: }"
                 exit 1
                 ;;
               "rerun: "*)
-                for run in ${verdict#rerun: }; do
+                for run in ${readiness#rerun: }; do
                   echo "Running workflow run $run again: its required checks failed before this turn."
-                  GH_TOKEN="$RERUN_TOKEN" gh run rerun "$run" --failed --repo "$REPO"
+                  GH_TOKEN="$WORKFLOW_TOKEN" gh run rerun "$run" --failed --repo "$REPO"
                 done
                 rerun=true
                 ;;
-              # A required check that has not reported yet is not in the list, so GitHub
-              # may still refuse the merge. The merge is tried again at the next read.
-              pass)
+              # GitHub may still refuse the merge for a short while after the last check
+              # passed. The merge is tried again at the next read.
+              ready | "ready without: "*)
+                missing="${readiness#ready}"
+                missing="${missing# without: }"
+                description="Every one passed."
+                [ -z "$missing" ] || description="Merged without $missing: its service is down."
+                # Only where it is required did the script look at the outside checks.
+                if jq -e 'index("Outside checks")' <<< "$required" > /dev/null; then
+                  GH_TOKEN="$WORKFLOW_TOKEN" gh api "repos/$REPO/statuses/$TIP" -f state=success \
+                    -f context="Outside checks" -f description="$description"
+                fi
+                echo "missing=$missing" >> "$GITHUB_OUTPUT"
                 gh pr merge "$PULL_REQUEST" --repo "$REPO" --merge --admin --match-head-commit "$TIP" || true
                 ;;
             esac
             sleep 20
           done
+      # A merge without an outside check is never silent: the pull request says so, and an issue
+      # stays open until somebody has read the late result. One issue collects a whole outage.
+      - name: Report the outside check that is missing
+        if: steps.wait.outputs.merged == 'true' && steps.wait.outputs.missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ steps.version.outputs.number }}
+          MISSING: ${{ steps.wait.outputs.missing }}
+        run: |
+          title="Read the late result of $MISSING"
+          text="#$PULL_REQUEST was merged without $MISSING: every other required check passed, and the status page of the company says its service is down. Once the service works again, read its result for the code of this pull request, and fix what it finds in a new pull request."
+          gh pr comment "$PULL_REQUEST" --repo "$REPO" --body "$text"
+          issue="$(TITLE="$title" gh issue list --repo "$REPO" --state open --limit 200 --json number,title \
+            --jq '[.[] | select(.title == env.TITLE) | .number][0] // empty')"
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$REPO" --body "$text"
+          else
+            gh issue create --repo "$REPO" --title "$title" --body "$text"
+          fi
       # The fork's pull request is done: its commits reached main through the queue's own.
       - name: Close the fork's pull request
         if: steps.wait.outputs.merged == 'true' && steps.pr.outputs.fork == 'true'
@@ -384,8 +423,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TIP: ${{ steps.version.outputs.tip }}
         run: |
-          gh api "repos/$REPO/statuses/$TIP" -f state=failure -f context=Version \
-            -f description="Left the release queue without a merge. It needs a new approval."
+          for context in Version "Outside checks"; do
+            gh api "repos/$REPO/statuses/$TIP" -f state=failure -f context="$context" \
+              -f description="Left the release queue without a merge. It needs a new approval."
+          done
       # A label lets one head commit in, once. The next turn needs the label added again.
       - name: Take the label off
         if: always() && steps.which.outputs.number && steps.which.outputs.rang_by == 'pull_request'

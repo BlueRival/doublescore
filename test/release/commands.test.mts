@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'vitest';
 import { type GitEnvironment } from '../../.github/scripts/git.mts';
+import { type FinishedCheck } from '../../.github/scripts/outside-rules.mts';
 import { makeRepo, removeRepo, write } from './repo.mts';
 
 const SCRIPTS = fileURLToPath(
@@ -42,6 +43,35 @@ function run(script: string, args: readonly string[], place: Place): Ran {
 
 // A script that does not read a repository runs here.
 const ANYWHERE = SCRIPTS;
+
+// merge-readiness.mts, with the checks Test and Lint required, in a turn that began at 18:00
+// and has not run old failures again.
+function readiness(checks: readonly FinishedCheck[]): Ran {
+  return run('merge-readiness.mts', [], {
+    cwd: ANYWHERE,
+    environment: {
+      REQUIRED: JSON.stringify(['Test', 'Lint']),
+      CHECKS: JSON.stringify(checks),
+      SINCE: '2026-12-21T18:00:00Z',
+      RERUN: 'false',
+    },
+  });
+}
+
+// A check of the run 111, started in this turn unless `startedAt` says otherwise.
+function checkOf(
+  name: string,
+  bucket: string,
+  startedAt = '2026-12-21T18:05:00Z',
+): FinishedCheck {
+  return {
+    name,
+    bucket,
+    startedAt,
+    completedAt: startedAt,
+    link: 'https://github.com/o/r/actions/runs/111/job/9',
+  };
+}
 
 describe('a release script that reads no repository, run as a command', () => {
   it('rerun prints rerun, and why, when GitHub found no runner for every failed job', () => {
@@ -95,31 +125,55 @@ describe('a release script that reads no repository, run as a command', () => {
     assert.match(ran.stderr, /^JOBS is not a list of jobs:\n /u);
   });
 
-  it('checks prints the runs to start again for a failure from before the turn', () => {
-    const ran = run('checks.mts', [], {
+  it('merge-readiness prints ready, or the checks that wait or failed', () => {
+    assert.deepEqual(
+      readiness([checkOf('Test', 'pass'), checkOf('Lint', 'skipping')]),
+      { status: 0, stdout: 'ready\n', stderr: '' },
+    );
+    assert.deepEqual(readiness([checkOf('Lint', 'pass')]), {
+      status: 0,
+      stdout: 'wait: Test\n',
+      stderr: '',
+    });
+    assert.deepEqual(readiness([checkOf('Lint', 'fail')]), {
+      status: 0,
+      stdout: 'failed: Lint\n',
+      stderr: '',
+    });
+  });
+
+  it('merge-readiness prints the runs to start again for a failure from before the turn', () => {
+    assert.deepEqual(
+      readiness([checkOf('Test', 'fail', '2026-12-21T17:00:00Z')]),
+      { status: 0, stdout: 'rerun: 111\n', stderr: '' },
+    );
+  });
+
+  it('merge-readiness fails, and says why, when SINCE is not a time', () => {
+    const ran = run('merge-readiness.mts', [], {
       cwd: ANYWHERE,
       environment: {
-        CHECKS: JSON.stringify([
-          {
-            name: 'Test (Node 26)',
-            bucket: 'fail',
-            startedAt: '2026-12-21T17:00:00Z',
-            link: 'https://github.com/o/r/actions/runs/111/job/9',
-          },
-        ]),
-        SINCE: '2026-12-21T18:00:00Z',
+        REQUIRED: '["Test"]',
+        CHECKS: '[]',
+        SINCE: 'today',
         RERUN: 'false',
       },
     });
 
-    assert.deepEqual(ran, { status: 0, stdout: 'rerun: 111\n', stderr: '' });
+    assert.equal(ran.status, 1);
+    assert.equal(ran.stdout, '');
+    assert.match(
+      ran.stderr,
+      /^REQUIRED, CHECKS, SINCE or RERUN is not valid:\n /u,
+    );
   });
 
-  it('checks fails, and says why, when CHECKS is not a list of checks', () => {
-    const ran = run('checks.mts', [], {
+  it('merge-readiness fails, and says why, when CHECKS is not a list of checks', () => {
+    const ran = run('merge-readiness.mts', [], {
       cwd: ANYWHERE,
       environment: {
-        CHECKS: '{"name":"CI"}',
+        REQUIRED: '["Test"]',
+        CHECKS: '{"name":"Test"}',
         SINCE: '2026-12-21T18:00:00Z',
         RERUN: 'false',
       },

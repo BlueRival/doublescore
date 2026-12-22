@@ -118,6 +118,12 @@ workflow built it, from which commit. To check that a package was built by the r
    code from `main` only, never code from the pull request. The queue cannot push to a fork, so for a pull request
    from a fork it pushes the approved commit, with its version commit, to the branch `fork/<number>` of this
    repository, merges a pull request from that branch, and closes the fork's pull request with a link to it.
+   Two required checks come from other companies: SonarQube Cloud and Socket. Where the rule set requires
+   `Outside checks` in their place, which only the queue sets, an outage of theirs does not stop a release. An
+   outside check that fails ends the turn like any other. One that has not reported 15 minutes after every other check
+   passed is left out only when the status page of its company says that its service does not work as it should. The
+   queue then says so on the pull request, and opens an issue to read the late result.
+   `.github/scripts/outside-rules.mts` holds the rule.
 6. Merging tags the commit `v<version>`, and the tag publishes the package to npm and creates the GitHub release.
    Then the release bot asks bluerival.com to deploy, so the home page shows the new version within minutes. If that
    signal fails, the release still passes, and the website's daily deploy catches up. Releases run one at a time, in the order of their tags. A release that fails is run again by hand: Actions,
