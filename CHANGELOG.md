@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.46 - 2026-12-22
+
+- Internal: Socket checks the dependency changes of every pull request for supply chain attacks.
+
 ## 2.0.45 - 2026-12-22
 
 - Internal: CodeQL scans the GitHub Actions workflows too.
