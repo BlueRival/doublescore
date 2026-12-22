@@ -12,6 +12,8 @@ CONTRIBUTING.md, under "Releases", describes the whole process. The points below
   closes the fork's pull request with a link.
 - A Dependabot pull request needs no scope line and no change log, and it waits for an admin's approval like any
   other.
+- An issue "Read the late result of ...": the queue merged without a check of another company whose service was down.
+  Once the service works, read its result for that code, fix what it finds in a new pull request, and close the issue.
 - A release that failed: fix the cause, then `gh workflow run release.yml -f tag=v<version>`. Never make a new tag
   for the same version.
 - After a release, check: `npm view doublescore version`, the GitHub release with the package attached, and
