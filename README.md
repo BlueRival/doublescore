@@ -4,6 +4,8 @@
 
 [![Release](https://github.com/BlueRival/doublescore/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/doublescore/actions/workflows/release.yml)
 [![Security](https://github.com/BlueRival/doublescore/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/doublescore/actions/workflows/security.yml)
+[![codecov](https://codecov.io/gh/BlueRival/doublescore/branch/main/graph/badge.svg)](https://codecov.io/gh/BlueRival/doublescore)
+[![Quality Gate Status](https://sonarqube.us/api/project_badges/measure?project=BlueRival_doublescore&metric=alert_status)](https://sonarqube.us/summary/new_code?id=BlueRival_doublescore)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/doublescore/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/doublescore)
 [![npm](https://img.shields.io/npm/v/doublescore)](https://www.npmjs.com/package/doublescore)
 [![Socket Badge](https://badge.socket.dev/npm/package/doublescore)](https://badge.socket.dev/npm/package/doublescore)

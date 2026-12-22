@@ -108,6 +108,42 @@ jobs:
       # Builds the package, then checks its types as a user of the package sees them.
       - if: env.LATEST_LTS == 'true'
         run: npm run typecheck:package
+      - if: env.LATEST_LTS == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+
+  # Sends the coverage the tests measured to Codecov, for the badge and the report on each pull
+  # request. Codecov accepts the identity token GitHub gives this job, so no secret is kept.
+  # A job of its own, so code from a package never runs where that token is in reach. GitHub
+  # gives a fork's pull request no such token; the release queue tests that change again on a
+  # branch of this repository, and this job runs there.
+  coverage:
+    name: Upload coverage
+    needs: test
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # the identity Codecov checks
+    steps:
+      # Codecov reads the list of files of the repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: coverage
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/lcov.info
+          disable_search: true
+          fail_ci_if_error: true
 
   real:
     name: Real run

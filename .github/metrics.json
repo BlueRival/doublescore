@@ -6,13 +6,13 @@
     "statements": 100
   },
   "tests": 404,
-  "testSeconds": 17.4,
+  "testSeconds": 16.2,
   "releaseMinutes": 6,
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "scorecard": 9.6,
   "size": {
-    "bytes": 37998,
+    "bytes": 38317,
     "ceiling": 38946,
     "comparables": [
       {
