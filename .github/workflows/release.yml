@@ -47,7 +47,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: The tag is the merge commit of a pull request into main
         env:
           GH_TOKEN: ${{ github.token }}
@@ -119,7 +119,7 @@ jobs:
           [ -n "$run" ] || tested false "CI did not pass on $head."
           gh run download "$run" --repo "$REPO" --name package --dir "$RUNNER_TEMP/tested" ||
             tested false "The package of CI run $run is gone."
-          npm ci
+          npm ci --ignore-scripts
           npm pack
           ours="$(sha256sum doublescore-*.tgz | cut -d ' ' -f 1)"
           theirs="$(sha256sum "$RUNNER_TEMP"/tested/doublescore-*.tgz | cut -d ' ' -f 1)"
@@ -160,7 +160,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # GitHub does not guarantee the order of the line, so this checks it: the version below
       # this one must be on npm already. It runs on the commit of the workflow, so the check
       # also holds for a tag made before it existed.
@@ -216,7 +216,7 @@ jobs:
             echo "::error::Tag $TAG does not match the package version $version."
             exit 1
           fi
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
