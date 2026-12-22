@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.49 - 2026-12-22
+
+- Internal: a release started by hand packs a release tag and nothing else.
+
 ## 2.0.48 - 2026-12-22
 
 - The README shows the test coverage and the result of the code quality check.
