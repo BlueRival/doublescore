@@ -82,7 +82,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
-      - run: npm ci
+      # No script of a package runs, here and in the other workflows: none is needed.
+      - run: npm ci --ignore-scripts
       # The steps marked "if" are the work on doublescore itself, so they run on the latest LTS
       # version only. The older versions only prove that doublescore runs on them.
       - name: .nvmrc names this version

@@ -27,7 +27,7 @@ const REFUSED: readonly (readonly [RegExp, string])[] = [
     'has a main heading: the page gives it, so the text uses ## and smaller headings',
   ],
   [
-    /<a [^>]*target=/u,
+    /<a [^<>]*target=/u,
     'a link sets its target: the website marks it, so a page does not',
   ],
   [

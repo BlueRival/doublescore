@@ -9,7 +9,7 @@ import type { Token, Tokens } from 'marked';
 export type PublicFiles = ReadonlyMap<string, string>;
 
 const LANGUAGES: readonly string[] = ['javascript', 'shell', 'markup', 'basic'];
-const HEADING_MARKS = /\s*\{(?<marks>(?:\s*[#.][\w-]+)+)\s*\}\s*$/u;
+const HEADING_MARKS = /\{(?<marks>(?:\s*[#.][\w-]+)+)\s*\}\s*$/u;
 const CLASSES: readonly string[] = ['.tint', '.step'];
 const SCRIPT = /<script[\s>/]/iu;
 const UNSAFE_SVG = /<script|foreignObject|\son\w+\s*=|javascript:/iu;
@@ -78,8 +78,11 @@ function headingParts(raw: string): {
   readonly marks: readonly string[];
 } {
   const found = HEADING_MARKS.exec(raw);
-  const marks = found?.groups?.['marks']?.trim().split(/\s+/u) ?? [];
-  return { text: raw.slice(0, found?.index ?? raw.length), marks };
+  if (found === null) {
+    return { text: raw, marks: [] };
+  }
+  const marks = found.groups?.['marks']?.trim().split(/\s+/u) ?? [];
+  return { text: raw.slice(0, found.index).trimEnd(), marks };
 }
 
 /** The ids of the second-level sections of a Markdown file. */

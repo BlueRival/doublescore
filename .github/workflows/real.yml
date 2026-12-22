@@ -40,7 +40,7 @@ jobs:
       # doublescore is moved to that version. ci.yml says how.
       - name: .nvmrc names the latest LTS version of Node.js
         run: test "$(cat .nvmrc)" = "$(node --print 'process.versions.node.split(".")[0]')"
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # Builds the package first: see "prepack" in package.json.
       - name: Pack the package as it is published
         run: npm pack

@@ -23,17 +23,15 @@ export interface TestTime {
   readonly longest: { readonly name: string; readonly seconds: number };
 }
 
+const NO_JOB = { name: 'none', seconds: 0 };
+
 const seconds = (from: string, to: string): number =>
   (Date.parse(to) - Date.parse(from)) / 1000;
 
 /** How long the run took, from its completed jobs. */
 export function testTime(jobs: readonly TimedJob[]): TestTime {
   if (jobs.length === 0) {
-    return {
-      wallSeconds: 0,
-      runnerSeconds: 0,
-      longest: { name: 'none', seconds: 0 },
-    };
+    return { wallSeconds: 0, runnerSeconds: 0, longest: NO_JOB };
   }
   const first = Math.min(...jobs.map(job => Date.parse(job.createdAt)));
   const last = Math.max(...jobs.map(job => Date.parse(job.completedAt)));
@@ -41,7 +39,7 @@ export function testTime(jobs: readonly TimedJob[]): TestTime {
     name: job.name,
     seconds: seconds(job.startedAt, job.completedAt),
   }));
-  const longest = ran.reduce((a, b) => (b.seconds > a.seconds ? b : a));
+  const longest = ran.reduce((a, b) => (b.seconds > a.seconds ? b : a), NO_JOB);
   return {
     wallSeconds: (last - first) / 1000,
     runnerSeconds: ran.reduce((sum, job) => sum + job.seconds, 0),
