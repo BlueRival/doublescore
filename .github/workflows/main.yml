@@ -44,3 +44,41 @@ jobs:
           fi
           gh api "repos/$REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$SHA" --silent
           echo "Tagged $SHA as $tag."
+
+  # Sends the coverage of the new commit of main to Codecov, for the badge. The commit is the
+  # merge of a pull request whose CI measured the same code, so the tests do not run again.
+  coverage:
+    name: Coverage of main
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the coverage that CI kept
+      id-token: write # the identity Codecov checks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the merge commit and the last commit of the pull request
+          persist-credentials: false
+      - name: Fetch the coverage CI measured
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tested="$(git rev-parse 'HEAD^2')"
+          if [ "$(git rev-parse 'HEAD^{tree}')" != "$(git rev-parse "$tested^{tree}")" ]; then
+            echo "::error::main does not have the code of $tested, which CI tested."
+            exit 1
+          fi
+          run="$(gh api "repos/$REPO/actions/artifacts?name=coverage&per_page=100" \
+            --jq "[.artifacts[] | select(.workflow_run.head_sha == \"$tested\" and (.expired | not))][0].workflow_run.id // empty")"
+          if [ -z "$run" ]; then
+            echo "::error::CI kept no coverage of $tested."
+            exit 1
+          fi
+          gh run download "$run" --repo "$REPO" --name coverage --dir coverage
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/lcov.info
+          disable_search: true
+          fail_ci_if_error: true

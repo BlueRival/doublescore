@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.51 - 2026-12-22
+
+- The test coverage badge in the README shows the coverage of the latest release.
+
 ## 2.0.50 - 2026-12-22
 
 - Internal: no script of a development package runs while CI installs it, and the check of the website folder is faster on long text.
