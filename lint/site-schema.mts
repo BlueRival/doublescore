@@ -28,12 +28,20 @@ const CATEGORIES = [
   'testing',
 ] as const;
 
-const line = z.string().min(1);
+// A text field is one line.
+const line = z
+  .string()
+  .min(1)
+  .refine(text => !/[\r\n]/u.test(text), 'one line, without a line break');
 const noneTwice = (items: readonly string[]): boolean =>
   new Set(items).size === items.length;
 const asset = line.refine(
-  path => (isAddress(path) ? path.startsWith('https://') : isInside(path)),
+  path => (isAddress(path) ? isLink(path) : isInside(path)),
   'a path inside public/ without .. and without / at its start, or an address that starts with https://',
+);
+const href = line.refine(
+  isLink,
+  'a path that starts with /, or an address that starts with https://',
 );
 const loads = {
   scripts: z.array(asset).optional(),
@@ -59,6 +67,10 @@ const projectFields = {
   first_released: z.int().optional(),
   requirements: z.record(line, line).optional(),
   pages: z.array(line).refine(noneTwice, 'a page is listed twice').optional(),
+  badges: z
+    .array(z.strictObject({ text: line, picture: https, href }))
+    .min(1)
+    .optional(),
   ...loads,
 };
 
@@ -90,10 +102,7 @@ export const Overview = z.strictObject({
         .array(
           z.strictObject({
             text: line,
-            href: line.refine(
-              isLink,
-              'a path that starts with /, or an address that starts with https://',
-            ),
+            href,
             primary: z.boolean().optional(),
           }),
         )
