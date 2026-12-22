@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.48 - 2026-12-22
+
+- The README shows the test coverage and the result of the code quality check.
+
 ## 2.0.47 - 2026-12-22
 
 - Internal: the packed package is tested on the oldest release of each supported Node.js line, 24.0.0 and 26.0.0 added.
