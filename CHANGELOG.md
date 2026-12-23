@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.53 - 2026-12-23
+
+- Internal: Releases come from the workflow that BlueRival's open-source projects share.
+
 ## 2.0.52 - 2026-12-22
 
 - Internal: the release queue can merge while a scanning service of another company is down, and reports it.
