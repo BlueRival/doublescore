@@ -83,8 +83,8 @@ admin decides what merges into `main`, and the release bot does the merging.
   past a failing or missing check.
 
 Each GitHub release has the package exactly as npm has it, with its build provenance signed through Sigstore: which
-workflow built it, from which commit. To check that a package was built by the release workflow of this repository:
-`gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore`.
+workflow built it, from which commit. The shared workflow signs, so to check a package:
+`gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore --signer-repo BlueRival/.github-oss`.
 
 The steps are in the workflow that BlueRival's open-source projects share, https://github.com/BlueRival/.github-oss.
 `.github/pipeline.json` holds what is particular to doublescore, and `.github/workflows/release.yml` names the exact
