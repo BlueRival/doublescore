@@ -4,7 +4,7 @@ CONTRIBUTING.md, under "Releases", describes the whole process. The points below
 
 - Every merged pull request is released. A pull request enters the release queue only when an admin approves its
   head commit: an approving review, the label `release` on the admin's own pull request, or
-  `gh workflow run release-queue.yml -f pull_request=<number>`. The queue merges one pull request at a time, so
+  `gh workflow run release.yml -f pull_request=<number>`. The queue merges one pull request at a time, so
   several may be approved at once.
 - A push after the approval ends the turn. Approve the new head again.
 - When the queue says a branch does not apply on `main`: rebase it on `main`, push, and approve it again.

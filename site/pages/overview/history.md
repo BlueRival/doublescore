@@ -1,3 +1,7 @@
+## 2.0.54 - 2026-12-23
+
+- Internal: The old release scripts and checks are gone. The shared workflow does their work.
+
 ## 2.0.53 - 2026-12-23
 
 - Internal: Releases come from the workflow that BlueRival's open-source projects share.

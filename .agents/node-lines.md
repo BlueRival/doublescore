@@ -6,15 +6,12 @@ is at https://github.com/nodejs/Release. `engines` in `package.json` names the o
 Every place that lists the lines changes in the same pull request:
 
 1. `package.json`: `engines.node`, when the oldest line changes.
-2. `.github/workflows/ci.yml`: the `node` list of the test matrix, and its `include` entries. Test the oldest
-   supported release of each line and its latest release.
-3. `.github/workflows/real.yml`: the `node` list and its `include` entries.
-4. README.md: the Node.js version in "Install" and in "Version 2".
-5. `site/project.yaml`, when that folder exists: the Node.js line under facts.
-6. `.nvmrc`, when the newest line becomes the latest LTS.
+2. `.github/pipeline.json`: the lists `on` under `test` and under `real`. Test the oldest supported release of each
+   line and its latest release.
+3. README.md: the Node.js version in "Install" and in "Version 2".
+4. `site/project.yaml`, when that folder exists: the Node.js line under facts.
+5. `.nvmrc`, when the newest line becomes the latest LTS.
 
-Then, after the merge, the `main` ruleset must list the new check names by name, and drop the old ones. An
-organization admin changes the ruleset. A check that is required and never runs blocks every pull request, and a
-check that runs and is not required protects nothing.
+The branch rules stay as they are: they name one result, `Passed`, which covers every version in the settings.
 
 Scope: dropping a line is `major`. Adding a line is `revision`.

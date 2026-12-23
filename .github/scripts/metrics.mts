@@ -3,8 +3,8 @@
 //
 //   write  records what the test run measured in the file, with the lint problems, the known
 //          vulnerabilities, the Scorecard score and the size of the package from the reports
-//          npm run metrics leaves in coverage/, keeps the release time limit and the
-//          comparable packages, and sets the size ceiling from them (npm run metrics does this).
+//          npm run metrics leaves in coverage/, keeps the comparable packages, and sets
+//          the size ceiling from them (npm run metrics does this).
 //   check  fails when the file no longer holds the coverage the run measured, or the package
 //          is above its size ceiling, and notes the test count, the test time and the size
 //          against the file (CI does this, after it writes coverage/pack.json).

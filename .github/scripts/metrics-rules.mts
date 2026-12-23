@@ -1,6 +1,5 @@
 // The health numbers kept in .github/metrics.json: coverage, how many tests there are, how
-// long they take, the limit on the time from a merge to npm, lint problems, known
-// vulnerabilities, the Scorecard score and the size of the package. vitest.config.mts reads the
+// long they take, lint problems, known vulnerabilities, the Scorecard score and the size of the package. vitest.config.mts reads the
 // coverage from the file as its limits, so coverage that falls fails npm test. These rules
 // say what a test run measured, and which numbers of the file no longer match it.
 
@@ -28,10 +27,8 @@ export interface Metrics {
   readonly testSeconds: number;
 }
 
-/** What the file holds: the numbers of the tests, and the release time limit. */
+/** What the file holds: the numbers of the tests, and those of the other reports. */
 export interface MetricsFile extends Metrics {
-  /** The limit on the minutes from the merge of a pull request to its version on npm. */
-  readonly releaseMinutes: number;
   /** Lint problems. Every warning fails the lint here, so this stays 0. */
   readonly lintWarnings: number;
   /** Known vulnerabilities in the dependencies, as npm audit counts them. */
@@ -66,7 +63,6 @@ export interface Size {
 
 const MAX_TESTS = 1_000_000;
 const MAX_SECONDS = 1_000_000;
-const MAX_MINUTES = 100_000;
 const MAX_BYTES = 1_000_000_000;
 
 const MAX_TEXT = 100;
@@ -86,7 +82,6 @@ export const metricsFileSchema = z.object({
   }),
   tests: z.number().int().min(0).max(MAX_TESTS),
   testSeconds: z.number().min(0).max(MAX_SECONDS),
-  releaseMinutes: z.number().int().min(1).max(MAX_MINUTES),
   lintWarnings: z.number().int().min(0).max(MAX_TESTS),
   vulnerabilities: z.number().int().min(0).max(MAX_TESTS),
   scorecard: z.number().min(0).max(10),
