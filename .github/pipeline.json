@@ -1,0 +1,29 @@
+{
+  "version": "package.json",
+  "setup": "npm ci --ignore-scripts",
+  "check": ["npm run lint", "npm run typecheck"],
+  "test": {
+    "run": "npm test",
+    "on": [{ "node": "26" }, { "node": "24" }, { "node": "22" }]
+  },
+  "coverage": "coverage/lcov.info",
+  "build": { "run": "npm pack", "files": "doublescore-*.tgz" },
+  "real": [
+    {
+      "name": "Load",
+      "run": "sh test/real/load-package.sh doublescore-*.tgz",
+      "on": [
+        { "node": "10" },
+        { "node": "22" },
+        { "node": "24" },
+        { "node": "26" }
+      ]
+    }
+  ],
+  "publish": ["npm", "github-release"],
+  "codeql": ["javascript-typescript"],
+  "outside": ["sonarcloud", "socket"],
+  "testTimeMinutes": 6,
+  "releaseTimeMinutes": 6,
+  "tell": ["website"]
+}

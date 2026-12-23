@@ -11,12 +11,11 @@ Work on version 1 with the Node.js version in `.nvmrc` (`nvm use`). Before a pul
 `npm run typecheck` and `npm test`. `npm test` builds the package and runs the tests on the source and on the build.
 
 Open a pull request into `main_v1` and fill in every section of its template. The `change_scope:` line is `revision`
-or `minor`: a major change goes into `main`. Only an organization admin decides what merges: a pull request enters the
-release queue when an admin approves its current head commit, with an approving review, or with the label `release`
-on the admin's own pull request. The queue puts the branch on top of `main_v1`, adds the commit that sets the version
-and writes `CHANGELOG.md`, and the release bot merges it once every check passes. Merging tags that version, and the
-tag publishes it to npm under the tag `latest-1`, with a GitHub release that is not marked latest. The main branch's
-`CONTRIBUTING.md`, under "Releases", describes the queue in full.
+or `minor`: a major change goes into `main`. Version 1 is checked, merged and released like version 2: only an
+organization admin decides what merges, the release queue sets the version and writes `CHANGELOG.md`, and merging
+publishes the version to npm. The main branch's `CONTRIBUTING.md`, under "Releases", describes that in full. Version 1
+goes to npm under the tag `latest-1`, and its GitHub release is not marked latest. `.github/pipeline.json` on this
+branch holds the commands and the Node.js versions of version 1.
 
 # Version 1.0.0 Changes
 
