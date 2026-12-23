@@ -17,4 +17,4 @@ CONTRIBUTING.md, under "Releases", describes the whole process. The points below
 - A release that failed: fix the cause, then `gh workflow run release.yml -f tag=v<version>`. Never make a new tag
   for the same version.
 - After a release, check: `npm view doublescore version`, the GitHub release with the package attached, and
-  `gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore`.
+  `gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore --signer-repo BlueRival/.github-oss`.

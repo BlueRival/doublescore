@@ -1,3 +1,7 @@
+## 2.0.55 - 2026-12-23
+
+- Fixed: The documented command to check a published package works again.
+
 ## 2.0.54 - 2026-12-23
 
 - Internal: The old release scripts and checks are gone. The shared workflow does their work.
