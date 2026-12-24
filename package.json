@@ -23,7 +23,7 @@
     "test:real": "rm -rf .real doublescore-*.tgz && npm pack --silent && sh test/real/run-package.sh doublescore-*.tgz",
     "prepack": "npm run build",
     "prepare": "husky",
-    "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && curl -fsS -o coverage/scorecard.json https://api.securityscorecards.dev/projects/github.com/BlueRival/doublescore && curl -fsS -o coverage/best-practices.json https://www.bestpractices.dev/projects/18645.json && npm view doublescore version time --json > coverage/published.json && curl -fsS -o coverage/merge.json https://api.github.com/repos/BlueRival/doublescore/commits/v$(node -p \"require('./coverage/published.json').version\") && node .github/scripts/metrics.mts write"
+    "metrics": "npm test && npm pack --dry-run --json > coverage/pack.json && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && curl -fsS -o coverage/scorecard.json https://api.securityscorecards.dev/projects/github.com/BlueRival/doublescore && npm view doublescore version time --json > coverage/published.json && curl -fsS -o coverage/merge.json https://api.github.com/repos/BlueRival/doublescore/commits/v$(node -p \"require('./coverage/published.json').version\") && node .github/scripts/metrics.mts write"
   },
   "keywords": [
     "object",
