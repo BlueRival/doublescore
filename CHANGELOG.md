@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.67 - 2026-12-24
+
+- Internal: Bump typescript from 7.0.2 to 7.1.2
+
 ## 2.0.66 - 2026-12-24
 
 - Internal: Bump oxlint-tsgolint from 7.0.2009 to 7.1.2000
