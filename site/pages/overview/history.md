@@ -1,3 +1,7 @@
+## 2.0.64 - 2026-12-24
+
+- Changed: The README no longer shows the OpenSSF Best Practices badge. The OpenSSF Scorecard badge stays.
+
 ## 2.0.63 - 2026-12-24
 
 - Internal: `npm run metrics` works while a release is on its way.
