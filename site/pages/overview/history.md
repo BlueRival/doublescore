@@ -1,3 +1,7 @@
+## 2.0.66 - 2026-12-24
+
+- Internal: Bump oxlint-tsgolint from 7.0.2009 to 7.1.2000
+
 ## 2.0.65 - 2026-12-24
 
 - Changed: Version 1 is no longer maintained and gets no more releases, security fixes included. The README says how to move to version 2.
