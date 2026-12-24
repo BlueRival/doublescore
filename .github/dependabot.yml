@@ -13,19 +13,3 @@ updates:
       codeql-action:
         patterns:
           - github/codeql-action*
-  # Version 1.
-  - package-ecosystem: npm
-    directory: /
-    target-branch: main_v1
-    schedule:
-      interval: weekly
-    ignore:
-      # Version 1 is compiled to ES5. TypeScript 6 reports that target as deprecated, and
-      # TypeScript 7 does not have it.
-      - dependency-name: typescript
-        versions: ['>=6']
-  - package-ecosystem: github-actions
-    directory: /
-    target-branch: main_v1
-    schedule:
-      interval: weekly

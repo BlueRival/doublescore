@@ -17,8 +17,7 @@ doublescore and of Node.js, what goes wrong, and, if you can, the steps to repro
 
 ## Supported versions
 
-| Version     | Security fixes                                                    |
-| ----------- | ----------------------------------------------------------------- |
-| 2           | Yes, in the latest release.                                       |
-| 1           | Yes, in the latest 1.x, for 12 months after the release of 2.0.0. |
-| 0 and older | No.                                                               |
+| Version     | Security fixes              |
+| ----------- | --------------------------- |
+| 2           | Yes, in the latest release. |
+| 1 and older | No.                         |
