@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   measuredMetrics,
+  minutesBetween,
   packageSize,
   sizeCeiling,
   staleCoverage,
@@ -18,6 +19,15 @@ const RECORDED: Metrics = {
 const RUN = 'Run npm run metrics and commit .github/metrics.json.';
 
 const pct = (value: number): { readonly pct: number } => ({ pct: value });
+
+describe('minutesBetween', () => {
+  it('gives the minutes to a tenth', () => {
+    assert.equal(
+      minutesBetween('2026-12-23T14:00:00Z', '2026-12-23T14:04:20.500Z'),
+      4.3,
+    );
+  });
+});
 
 describe('measuredMetrics', () => {
   it('takes the total coverage, the test count and the test time added up', () => {

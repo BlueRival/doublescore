@@ -2,9 +2,10 @@
 // repository; npm test leaves its coverage summary and its JSON report in coverage/.
 //
 //   write  records what the test run measured in the file, with the lint problems, the known
-//          vulnerabilities, the Scorecard score and the size of the package from the reports
-//          npm run metrics leaves in coverage/, keeps the comparable packages, and sets
-//          the size ceiling from them (npm run metrics does this).
+//          vulnerabilities, the Scorecard score, the Best Practices level, the time of the
+//          last release and the size of the package from the reports npm run metrics leaves
+//          in coverage/, keeps the comparable packages, and sets the size ceiling from them
+//          (npm run metrics does this).
 //   check  fails when the file no longer holds the coverage the run measured, or the package
 //          is above its size ceiling, and notes the test count, the test time and the size
 //          against the file (CI does this, after it writes coverage/pack.json).
@@ -13,9 +14,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { parseWith } from './parse.mts';
 import {
+  BEST_PRACTICES_LEVELS,
   METRICS_FILE,
   measuredMetrics,
   metricsFileSchema,
+  minutesBetween,
   packageSize,
   sizeCeiling,
   staleCoverage,
@@ -27,8 +30,13 @@ const REPORT_FILE = 'coverage/tests.json';
 const LINT_FILE = 'coverage/lint.json';
 const AUDIT_FILE = 'coverage/audit.json';
 const SCORECARD_FILE = 'coverage/scorecard.json';
+const BADGE_FILE = 'coverage/best-practices.json';
+const MERGE_FILE = 'coverage/merge.json';
+const PUBLISHED_FILE = 'coverage/published.json';
 const PACK_FILE = 'coverage/pack.json';
 const USAGE = 'Usage: node .github/scripts/metrics.mts write|check';
+
+const readText = (file: string): string => readFileSync(file, 'utf8');
 
 const MAX_TESTS = 1_000_000;
 
@@ -76,6 +84,40 @@ const auditSchema = z.object({
 // The Scorecard API's result for the repository.
 const scorecardSchema = z.object({ score: z.number().min(0).max(10) });
 
+// The project on bestpractices.dev, which names its field this way.
+const LEVEL = 'badge_level';
+const badgeSchema = z.object({ [LEVEL]: z.enum(BEST_PRACTICES_LEVELS) });
+
+// The commit of the version tag, from GitHub's API: the merge that started the release.
+const mergeSchema = z.object({
+  commit: z.object({ committer: z.object({ date: z.iso.datetime() }) }),
+});
+
+// npm view <package>@<version> version time --json: when npm got each version.
+const publishedSchema = z.object({
+  version: z.string().max(MAX_TEXT),
+  time: z.record(z.string().max(MAX_TEXT), z.iso.datetime()),
+});
+
+// Minutes from the merge of the last release until npm had it.
+function releaseMinutes(): number {
+  const merge = parseWith(
+    mergeSchema,
+    JSON.parse(readText(MERGE_FILE)),
+    `${MERGE_FILE} is not a commit of GitHub's API`,
+  );
+  const { version, time } = parseWith(
+    publishedSchema,
+    JSON.parse(readText(PUBLISHED_FILE)),
+    `${PUBLISHED_FILE} is not an npm view JSON report`,
+  );
+  const published = time[version];
+  if (published === undefined) {
+    throw new Error(`${PUBLISHED_FILE} has no time for ${version}`);
+  }
+  return minutesBetween(merge.commit.committer.date, published);
+}
+
 // npm pack --dry-run --json: one entry for the one package, with its unpacked size: the
 // measure npm gives every published package as dist.unpackedSize.
 const packSchema = z.tuple([
@@ -83,8 +125,6 @@ const packSchema = z.tuple([
     unpackedSize: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   }),
 ]);
-
-const readText = (file: string): string => readFileSync(file, 'utf8');
 
 try {
   const action = process.argv[2];
@@ -129,12 +169,19 @@ try {
       JSON.parse(readText(SCORECARD_FILE)),
       `${SCORECARD_FILE} is not a Scorecard result`,
     );
+    const badge = parseWith(
+      badgeSchema,
+      JSON.parse(readText(BADGE_FILE)),
+      `${BADGE_FILE} is not a project of bestpractices.dev`,
+    );
     const metrics = {
       ...recorded,
       ...measured,
       lintWarnings: lint.diagnostics.length,
       vulnerabilities: audit.metadata.vulnerabilities.total,
       scorecard: scorecard.score,
+      bestPracticesLevel: badge[LEVEL],
+      releaseMinutes: releaseMinutes(),
       size: {
         ...recorded.size,
         bytes: unpackedSize,

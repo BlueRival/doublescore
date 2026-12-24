@@ -1,7 +1,8 @@
 // The health numbers kept in .github/metrics.json: coverage, how many tests there are, how
-// long they take, lint problems, known vulnerabilities, the Scorecard score and the size of the package. vitest.config.mts reads the
-// coverage from the file as its limits, so coverage that falls fails npm test. These rules
-// say what a test run measured, and which numbers of the file no longer match it.
+// long they take, lint problems, known vulnerabilities, the Scorecard score, the OpenSSF Best
+// Practices level, the time of the last release and the size of the package. vitest.config.mts
+// reads the coverage from the file as its limits, so coverage that falls fails npm test. These
+// rules say what a test run measured, and which numbers of the file no longer match it.
 
 import { z } from 'zod';
 
@@ -17,6 +18,14 @@ export const COVERAGE_KINDS = [
 type CoverageKind = (typeof COVERAGE_KINDS)[number];
 
 export type Coverage = Readonly<Record<CoverageKind, number>>;
+
+/** The levels of the OpenSSF Best Practices badge, lowest first. */
+export const BEST_PRACTICES_LEVELS = [
+  'in_progress',
+  'passing',
+  'silver',
+  'gold',
+] as const;
 
 export interface Metrics {
   /** Percent of the source the tests cover, per kind. */
@@ -35,6 +44,10 @@ export interface MetricsFile extends Metrics {
   readonly vulnerabilities: number;
   /** The public OpenSSF Scorecard score, 0 to 10. */
   readonly scorecard: number;
+  /** The level of the project on bestpractices.dev. */
+  readonly bestPracticesLevel: (typeof BEST_PRACTICES_LEVELS)[number];
+  /** Minutes from the merge of the last release until npm had it. */
+  readonly releaseMinutes: number;
   /** The size of the package against its ceiling. */
   readonly size: Size;
 }
@@ -85,6 +98,8 @@ export const metricsFileSchema = z.object({
   lintWarnings: z.number().int().min(0).max(MAX_TESTS),
   vulnerabilities: z.number().int().min(0).max(MAX_TESTS),
   scorecard: z.number().min(0).max(10),
+  bestPracticesLevel: z.enum(BEST_PRACTICES_LEVELS),
+  releaseMinutes: z.number().min(0).max(MAX_SECONDS),
   size: z.object({
     bytes,
     ceiling: bytes,
@@ -130,6 +145,13 @@ const NAMES: Readonly<Record<CoverageKind, string>> = {
 const RUN = `Run npm run metrics and commit ${METRICS_FILE}.`;
 
 const MS_PER_SECOND = 1000;
+const MS_PER_MINUTE = 60_000;
+
+/** The minutes between two times, to a tenth of a minute. */
+export function minutesBetween(from: string, to: string): number {
+  const minutes = (Date.parse(to) - Date.parse(from)) / MS_PER_MINUTE;
+  return Math.round(minutes * 10) / 10;
+}
 
 /** The numbers one test run measured. */
 export function measuredMetrics(

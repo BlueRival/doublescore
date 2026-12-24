@@ -56,6 +56,8 @@ const METRICS = JSON.stringify({
   lintWarnings: 9,
   vulnerabilities: 9,
   scorecard: 1,
+  bestPracticesLevel: 'in_progress',
+  releaseMinutes: 99,
   size: { bytes: 9999, ceiling: 1, comparables: COMPARABLES },
 });
 
@@ -91,8 +93,21 @@ function writePack(repo: string, unpackedSize: number): void {
   );
 }
 
+// What npm view leaves in coverage/ for version 2.0.1: when npm got each version.
+function writePublished(
+  repo: string,
+  time: Readonly<Record<string, string>>,
+): void {
+  write(
+    repo,
+    'coverage/published.json',
+    JSON.stringify({ version: '2.0.1', time }),
+  );
+}
+
 // What npm run metrics leaves in coverage/ besides the test run: the lint report, the audit
-// report, the Scorecard result and the pack report.
+// report, the Scorecard result, the Best Practices project, the merge and the npm time of the
+// last release, and the pack report.
 function writeHealthReports(repo: string): void {
   mkdirSync(join(repo, 'coverage'), { recursive: true });
   const diagnostics = [{ severity: 'warning' }, { severity: 'error' }];
@@ -104,6 +119,14 @@ function writeHealthReports(repo: string): void {
     JSON.stringify({ metadata: { vulnerabilities } }),
   );
   write(repo, 'coverage/scorecard.json', JSON.stringify({ score: 7.7 }));
+  write(
+    repo,
+    'coverage/best-practices.json',
+    JSON.stringify({ id: 1, ['badge_level']: 'passing' }),
+  );
+  const committer = { date: '2026-12-23T14:00:00Z' };
+  write(repo, 'coverage/merge.json', JSON.stringify({ commit: { committer } }));
+  writePublished(repo, { '2.0.1': '2026-12-23T14:03:30.123Z' });
   writePack(repo, 5000);
 }
 
@@ -141,8 +164,30 @@ describe('metrics, run as a command', () => {
         lintWarnings: 2,
         vulnerabilities: 3,
         scorecard: 7.7,
+        bestPracticesLevel: 'passing',
+        releaseMinutes: 3.5,
         size: { bytes: 5000, ceiling: 6250, comparables: COMPARABLES },
       },
+    );
+  });
+
+  it('metrics write fails, and changes nothing, when npm has no time for the version', () => {
+    mkdirSync(join(repo, '.github'));
+    write(repo, '.github/metrics.json', METRICS);
+    writeTestRun(repo, 99.5, 2);
+    writeHealthReports(repo);
+    writePublished(repo, { '2.0.0': '2026-12-23T14:03:30.123Z' });
+
+    const ran = run('write', repo);
+
+    assert.deepEqual(ran, {
+      status: 1,
+      stdout: '',
+      stderr: 'coverage/published.json has no time for 2.0.1\n',
+    });
+    assert.equal(
+      readFileSync(join(repo, '.github/metrics.json'), 'utf8'),
+      METRICS,
     );
   });
 
