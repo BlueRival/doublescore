@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.62 - 2026-12-24
+
+- Changed: The install commands in the README are in code blocks with a copy button.
+
 ## 2.0.61 - 2026-12-24
 
 - Fixed: The notes of a GitHub release are the change log entries of its version.
