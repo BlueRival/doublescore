@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.60 - 2026-12-24
+
+- Changed: The README shows only badges that a test, a scanner or an outside service gives a result for. The npm version and license badges are gone.
+
 ## 2.0.59 - 2026-12-24
 
 - Internal: Dependabot also updates version 1.
