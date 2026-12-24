@@ -1,3 +1,7 @@
+## 2.0.65 - 2026-12-24
+
+- Changed: Version 1 is no longer maintained and gets no more releases, security fixes included. The README says how to move to version 2.
+
 ## 2.0.64 - 2026-12-24
 
 - Changed: The README no longer shows the OpenSSF Best Practices badge. The OpenSSF Scorecard badge stays.
