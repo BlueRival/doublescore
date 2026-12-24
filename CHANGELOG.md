@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.63 - 2026-12-24
+
+- Internal: `npm run metrics` works while a release is on its way.
+
 ## 2.0.62 - 2026-12-24
 
 - Changed: The install commands in the README are in code blocks with a copy button.

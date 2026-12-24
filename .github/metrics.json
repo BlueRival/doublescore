@@ -6,14 +6,14 @@
     "statements": 100
   },
   "tests": 272,
-  "testSeconds": 1.8,
+  "testSeconds": 1.6,
   "lintWarnings": 0,
   "vulnerabilities": 0,
-  "scorecard": 9.6,
+  "scorecard": 9.7,
   "bestPracticesLevel": "passing",
-  "releaseMinutes": 4.1,
+  "releaseMinutes": 3.7,
   "size": {
-    "bytes": 38351,
+    "bytes": 38495,
     "ceiling": 38946,
     "comparables": [
       {
