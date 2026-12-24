@@ -1,3 +1,7 @@
+## 2.0.59 - 2026-12-24
+
+- Internal: Dependabot also updates version 1.
+
 ## 2.0.58 - 2026-12-24
 
 - Internal: the metrics file records how long the last release took and the OpenSSF Best Practices level.
