@@ -6,13 +6,26 @@ CONTRIBUTING.md says how to work on this repository and how a change is released
 
 ## Commands
 
-- `nvm use`: the Node.js version for development, from `.nvmrc`.
-- `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm run metrics`, `npm run test:real`: run all
-  five before a pull request.
-- `npm run metrics` runs the tests and records coverage, test count, test time and the package size in
-  `.github/metrics.json`. `npm test` fails when coverage drops below what that file records, and CI fails when the
-  package is above the size ceiling it records (125% of the median of the comparable packages it names). Growth
-  below the ceiling needs no approval.
+The Node.js version for development is in `.nvmrc`:
+
+```sh
+nvm use
+```
+
+Run all of these before a pull request:
+
+```sh
+npm run lint
+npm run typecheck
+npm run typecheck:package
+npm run metrics
+npm run test:real
+```
+
+The script `metrics` runs the tests and records their results, the health numbers and the package size in
+`.github/metrics.json`. The script `test` fails when coverage drops below what that file records, and CI fails when the
+package is above the size ceiling it records (125% of the median of the comparable packages it names). Growth below the
+ceiling needs no approval.
 
 ## Pull requests
 
@@ -22,7 +35,7 @@ CONTRIBUTING.md says how to work on this repository and how a change is released
   and a `## Change log` list.
 - Never set the version, and never edit `CHANGELOG.md` or `site/pages/overview/history.md`: the release bot writes
   them from the `## Change log` section.
-- `site` is the folder of the home page. Its examples run in `npm run test:real`, and a change to what a function
+- `site` is the folder of the home page. Its examples run in the script `test:real`, and a change to what a function
   does updates them in the same pull request.
 - A merged pull request is a release on npm. A pull request merges only through the release queue, after an admin
   approves its head commit: an approving review, or the label `release` on the admin's own pull request. An agent

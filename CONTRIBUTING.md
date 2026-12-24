@@ -10,49 +10,73 @@ Thank you for helping. Everyone who takes part follows the [code of conduct](COD
 
 Fork the repository on GitHub, make a branch from `main`, and open a pull request against `main`.
 
-- Work with the latest LTS version of Node.js, which `.nvmrc` names, so `nvm use` selects it. Lint, the type check,
-  the build and the release run on that version. The tests also run on each older version that `engines` in
-  `package.json` allows.
-- The source is TypeScript, in `src`. `npm run build` compiles it into `dist`, which is what the package publishes.
+- Work with the latest LTS version of Node.js, which `.nvmrc` names. Lint, the type check, the build and the release
+  run on that version. The tests also run on each older version that `engines` in `package.json` allows. To select
+  it:
+
+  ```sh
+  nvm use
+  ```
+
+- The source is TypeScript, in `src`. The script `build` compiles it into `dist`, which is what the package publishes.
   `dist` is not in git. The scripts in `bin`, `lint` and `.github/scripts` are TypeScript too, and Node.js runs them
   as they are.
 - `.github/pipeline.json` holds what CI runs, on which versions of Node.js, and the limits on the time of the checks and
   of a release. The steps are in the workflow that BlueRival's open-source projects share,
   https://github.com/BlueRival/.github-oss.
-- Run `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm run metrics` and `npm run test:real`
-  before you open the pull request.
+- Before you open the pull request, run:
+
+  ```sh
+  npm run lint
+  npm run typecheck
+  npm run typecheck:package
+  npm run metrics
+  npm run test:real
+  ```
+
 - Add tests with your change. `test/unit/properties.test.ts` checks properties of the functions on generated data.
-- `.github/metrics.json` records the coverage, the test count, the test time, the lint
-  problems, the known vulnerabilities in the dependencies, the OpenSSF Scorecard score, the OpenSSF Best Practices
-  level, the minutes from the last merge until npm had the version, and the size of the package a user downloads. `npm test` fails when coverage drops below the coverage recorded there. Run `npm run metrics` after a
-  change: it runs the tests, packs the package, runs the linter and `npm audit`, asks Scorecard, bestpractices.dev,
-  GitHub and npm for the rest, and records what they measured. CI fails when the file does not hold the coverage it measures, or when the package is above its size
-  ceiling. The package may grow below the ceiling with no approval. The ceiling is 125% of the median unpacked size
-  (`npm view <name> dist.unpackedSize`) of the comparable packages the file names, each with why it compares. Measure
-  them again, and choose them again, at each major version and when doublescore adds a feature they lack, then run
-  `npm run metrics`, which sets the ceiling from them.
-- `npm run typecheck:package` builds the package and checks its types as a user sees them, with the files in
+- `.github/metrics.json` records the coverage, the test count, the test time, the lint problems, the known
+  vulnerabilities in the dependencies, the OpenSSF Scorecard score, the OpenSSF Best Practices level, the minutes from
+  the last merge until npm had the version, and the size of the package a user downloads. The script `test` fails when
+  coverage drops below the coverage recorded there. Run the script `metrics` after a change: it runs the tests, packs
+  the package, runs the linter and the npm audit, asks Scorecard, bestpractices.dev, GitHub and npm for the rest, and
+  records what they measured. CI fails when the file does not hold the coverage it measures, or when the package is
+  above its size ceiling.
+- The package may grow below its size ceiling with no approval. The ceiling is 125% of the median unpacked size of the
+  comparable packages that `.github/metrics.json` names, each with why it compares. Measure them again, and choose them
+  again, at each major version and when doublescore adds a feature they lack. Then run the script `metrics`, which sets
+  the ceiling from them. To read the size of a package:
+
+  ```sh
+  npm view <name> dist.unpackedSize
+  ```
+
+- The script `typecheck:package` builds the package and checks its types as a user sees them, with the files in
   `test/consumer`: one loads doublescore with `require`, one with `import`. `test/consumer/misuse` holds wrong uses,
   each marked `// does not compile:`, and `lint/must-not-compile.mts` fails unless the compiler reports an error on
   exactly those lines.
-- `npm run test:real` packs the package as it is published, installs it the way a user does, and loads it with
+- The script `test:real` packs the package as it is published, installs it the way a user does, and loads it with
   `require` and with `import`. Then it runs each example of the home page: see the next point. CI does the same on
   each supported version of Node.js.
 - `site` is the folder of doublescore's home page, https://bluerival.com/oss/doublescore. The website copies it from
   `main` once a day, and the release asks the website to copy it at once. The website's repository describes its
   format, in `docs/oss-project-page.md`. Each `javascript` code block in `site/pages/overview/examples` is a program
-  that `npm run test:real` runs with the packed package and no other package. The lines of a block that start with
+  that the script `test:real` runs with the packed package and no other package. The lines of a block that start with
   `// ` are what it must print, and it must print nothing else. So an example that fails, or shows output it does not
-  print, fails the real run. `npm test` also checks the folder against every rule of that format, with
+  print, fails the real run. The script `test` also checks the folder against every rule of that format, with
   `lint/site.mts`, so a page the website would refuse fails before it is released.
   `badges` in `site/project.yaml` repeats the badges of the README, in the same order. A badge added to one is added to
-  the other in the same pull request; `npm test` compares them.
+  the other in the same pull request; the script `test` compares them.
 - `CHANGELOG.md` and `site/pages/overview/history.md` list the releases. Only the release bot writes them: see
   "Releases" below. Do not edit them by hand.
-- No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. `npm run lint`
-  fails on each of them, and on any comment that switches a lint rule or the type check off. A rule changes only in
+- No `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. The script
+  `lint` fails on each of them, and on any comment that switches a lint rule or the type check off. A rule changes only in
   `.oxlintrc.json` or `tsconfig.json`.
-- A commit formats, lints and type checks. CI fails on a file Prettier would change: `npm run format:check`.
+- A commit formats, lints and type checks. CI fails on a file Prettier would change. To format every file:
+
+  ```sh
+  npm run format
+  ```
 
 ## Open a pull request
 
@@ -83,8 +107,12 @@ admin decides what merges into `main`, and the release bot does the merging.
   past a failing or missing check.
 
 Each GitHub release has the package exactly as npm has it, with its build provenance signed through Sigstore: which
-workflow built it, from which commit. The shared workflow signs, so to check a package:
-`gh attestation verify doublescore-<version>.tgz --repo BlueRival/doublescore --signer-repo BlueRival/.github-oss`.
+workflow built it, from which commit. The shared workflow signs. To check a package:
+
+```sh
+gh attestation verify doublescore-<version>.tgz \
+  --repo BlueRival/doublescore --signer-repo BlueRival/.github-oss
+```
 
 The steps are in the workflow that BlueRival's open-source projects share, https://github.com/BlueRival/.github-oss.
 `.github/pipeline.json` holds what is particular to doublescore, and `.github/workflows/release.yml` names the exact
@@ -96,13 +124,17 @@ commit of the shared workflow that doublescore uses.
    - `change_scope: major` for a change that can break existing code. 2.1.4 becomes 3.0.0.
 2. The description has a section `## Change log`: a list with one item for each thing a user of doublescore would
    notice. A change with nothing for users has one item that starts with `Internal:`. A description without the
-   section, or with an empty one, fails the check `Description`.
+   section, or with an empty one, fails the check `OSS / Description / Passed`.
 3. A pull request enters the release queue only when an admin approves its current head commit. Passing checks alone
    never merge anything. An admin approves a pull request in one of three ways:
    - an approving review on GitHub;
    - the label `release`, for a pull request the admin opened, because GitHub does not let the author of a pull
      request approve it. The label does not count on a pull request from a fork;
-   - Actions, Release, Run workflow, or `gh workflow run release.yml -f pull_request=<number>`.
+   - Actions, Release, Run workflow, with the number of the pull request, or:
+
+     ```sh
+     gh workflow run release.yml -f pull_request=<number>
+     ```
 
    A push after the approval needs a new approval. Pull requests are merged one at a time, in the order they were
    approved. At its turn, the queue puts the branch on top of `main` as it is then, and adds one commit last. That
@@ -132,7 +164,11 @@ commit of the shared workflow that doublescore uses.
    within minutes. If that signal fails, the release still passes, and the website's daily deploy catches up. Releases
    run one at a time, in the order of their tags. When GitHub cancels a job because no runner took it, the failed jobs
    run again, up to 3 attempts in all. A release that fails for any other reason opens an issue, and is run again by
-   hand: Actions, Release, Run workflow, or `gh workflow run release.yml -f tag=v<version>`.
+   hand: Actions, Release, Run workflow, with the tag, or:
+
+   ```sh
+   gh workflow run release.yml -f tag=v<version>
+   ```
 
 A pull request from Dependabot needs no scope line and no change log. It counts as a revision, its one change log
 item is `Internal:` and its title. Like every pull request, it waits for an admin's approval.
