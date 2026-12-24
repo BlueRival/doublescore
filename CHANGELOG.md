@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.68 - 2026-12-24
+
+- Internal: oxlint 1.99.0 and marked 18.4.4.
+
 ## 2.0.67 - 2026-12-24
 
 - Internal: Bump typescript from 7.0.2 to 7.1.2
