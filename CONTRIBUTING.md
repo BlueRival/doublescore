@@ -172,6 +172,3 @@ commit of the shared workflow that doublescore uses.
 
 A pull request from Dependabot needs no scope line and no change log. It counts as a revision, its one change log
 item is `Internal:` and its title. Like every pull request, it waits for an admin's approval.
-
-Version 1, on the branch `main_v1`, is checked, merged and released in the same way, with its own
-`.github/pipeline.json`. It goes to npm under the tag `latest-1`, and its GitHub release is not marked latest.

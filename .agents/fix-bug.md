@@ -7,5 +7,3 @@
 4. When the bug comes from a kind of input, add that kind to the generators in `test/unit/properties.test.ts`.
 5. Run the five commands in AGENTS.md.
 6. Open a draft pull request with scope `revision`, and a change log item that starts with `Fixed:`.
-7. A security fix that also applies to 1.x is made on `main_v1` too, in its own pull request. See SECURITY.md for the
-   supported versions.
