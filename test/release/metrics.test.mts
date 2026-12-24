@@ -56,7 +56,6 @@ const METRICS = JSON.stringify({
   lintWarnings: 9,
   vulnerabilities: 9,
   scorecard: 1,
-  bestPracticesLevel: 'in_progress',
   releaseMinutes: 99,
   size: { bytes: 9999, ceiling: 1, comparables: COMPARABLES },
 });
@@ -106,7 +105,7 @@ function writePublished(
 }
 
 // What npm run metrics leaves in coverage/ besides the test run: the lint report, the audit
-// report, the Scorecard result, the Best Practices project, the merge and the npm time of the
+// report, the Scorecard result, the merge and the npm time of the
 // last release, and the pack report.
 function writeHealthReports(repo: string): void {
   mkdirSync(join(repo, 'coverage'), { recursive: true });
@@ -119,11 +118,6 @@ function writeHealthReports(repo: string): void {
     JSON.stringify({ metadata: { vulnerabilities } }),
   );
   write(repo, 'coverage/scorecard.json', JSON.stringify({ score: 7.7 }));
-  write(
-    repo,
-    'coverage/best-practices.json',
-    JSON.stringify({ id: 1, ['badge_level']: 'passing' }),
-  );
   const committer = { date: '2026-12-23T14:00:00Z' };
   write(repo, 'coverage/merge.json', JSON.stringify({ commit: { committer } }));
   writePublished(repo, { '2.0.1': '2026-12-23T14:03:30.123Z' });
@@ -164,7 +158,6 @@ describe('metrics, run as a command', () => {
         lintWarnings: 2,
         vulnerabilities: 3,
         scorecard: 7.7,
-        bestPracticesLevel: 'passing',
         releaseMinutes: 3.5,
         size: { bytes: 5000, ceiling: 6250, comparables: COMPARABLES },
       },

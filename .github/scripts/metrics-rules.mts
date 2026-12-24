@@ -19,14 +19,6 @@ type CoverageKind = (typeof COVERAGE_KINDS)[number];
 
 export type Coverage = Readonly<Record<CoverageKind, number>>;
 
-/** The levels of the OpenSSF Best Practices badge, lowest first. */
-export const BEST_PRACTICES_LEVELS = [
-  'in_progress',
-  'passing',
-  'silver',
-  'gold',
-] as const;
-
 export interface Metrics {
   /** Percent of the source the tests cover, per kind. */
   readonly coverage: Coverage;
@@ -44,8 +36,6 @@ export interface MetricsFile extends Metrics {
   readonly vulnerabilities: number;
   /** The public OpenSSF Scorecard score, 0 to 10. */
   readonly scorecard: number;
-  /** The level of the project on bestpractices.dev. */
-  readonly bestPracticesLevel: (typeof BEST_PRACTICES_LEVELS)[number];
   /** Minutes from the merge of the last release until npm had it. */
   readonly releaseMinutes: number;
   /** The size of the package against its ceiling. */
@@ -98,7 +88,6 @@ export const metricsFileSchema = z.object({
   lintWarnings: z.number().int().min(0).max(MAX_TESTS),
   vulnerabilities: z.number().int().min(0).max(MAX_TESTS),
   scorecard: z.number().min(0).max(10),
-  bestPracticesLevel: z.enum(BEST_PRACTICES_LEVELS),
   releaseMinutes: z.number().min(0).max(MAX_SECONDS),
   size: z.object({
     bytes,

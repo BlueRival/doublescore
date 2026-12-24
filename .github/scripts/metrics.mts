@@ -2,7 +2,7 @@
 // repository; npm test leaves its coverage summary and its JSON report in coverage/.
 //
 //   write  records what the test run measured in the file, with the lint problems, the known
-//          vulnerabilities, the Scorecard score, the Best Practices level, the time of the
+//          vulnerabilities, the Scorecard score, the time of the
 //          last release and the size of the package from the reports npm run metrics leaves
 //          in coverage/, keeps the comparable packages, and sets the size ceiling from them
 //          (npm run metrics does this).
@@ -14,7 +14,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { parseWith } from './parse.mts';
 import {
-  BEST_PRACTICES_LEVELS,
   METRICS_FILE,
   measuredMetrics,
   metricsFileSchema,
@@ -30,7 +29,6 @@ const REPORT_FILE = 'coverage/tests.json';
 const LINT_FILE = 'coverage/lint.json';
 const AUDIT_FILE = 'coverage/audit.json';
 const SCORECARD_FILE = 'coverage/scorecard.json';
-const BADGE_FILE = 'coverage/best-practices.json';
 const MERGE_FILE = 'coverage/merge.json';
 const PUBLISHED_FILE = 'coverage/published.json';
 const PACK_FILE = 'coverage/pack.json';
@@ -83,10 +81,6 @@ const auditSchema = z.object({
 
 // The Scorecard API's result for the repository.
 const scorecardSchema = z.object({ score: z.number().min(0).max(10) });
-
-// The project on bestpractices.dev, which names its field this way.
-const LEVEL = 'badge_level';
-const badgeSchema = z.object({ [LEVEL]: z.enum(BEST_PRACTICES_LEVELS) });
 
 // The commit of the version tag, from GitHub's API: the merge that started the release.
 const mergeSchema = z.object({
@@ -169,18 +163,12 @@ try {
       JSON.parse(readText(SCORECARD_FILE)),
       `${SCORECARD_FILE} is not a Scorecard result`,
     );
-    const badge = parseWith(
-      badgeSchema,
-      JSON.parse(readText(BADGE_FILE)),
-      `${BADGE_FILE} is not a project of bestpractices.dev`,
-    );
     const metrics = {
       ...recorded,
       ...measured,
       lintWarnings: lint.diagnostics.length,
       vulnerabilities: audit.metadata.vulnerabilities.total,
       scorecard: scorecard.score,
-      bestPracticesLevel: badge[LEVEL],
       releaseMinutes: releaseMinutes(),
       size: {
         ...recorded.size,

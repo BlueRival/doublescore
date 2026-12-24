@@ -36,10 +36,10 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
 
 - Add tests with your change. `test/unit/properties.test.ts` checks properties of the functions on generated data.
 - `.github/metrics.json` records the coverage, the test count, the test time, the lint problems, the known
-  vulnerabilities in the dependencies, the OpenSSF Scorecard score, the OpenSSF Best Practices level, the minutes from
+  vulnerabilities in the dependencies, the OpenSSF Scorecard score, the minutes from
   the last merge until npm had the version, and the size of the package a user downloads. The script `test` fails when
   coverage drops below the coverage recorded there. Run the script `metrics` after a change: it runs the tests, packs
-  the package, runs the linter and the npm audit, asks Scorecard, bestpractices.dev, GitHub and npm for the rest, and
+  the package, runs the linter and the npm audit, asks Scorecard, GitHub and npm for the rest, and
   records what they measured. CI fails when the file does not hold the coverage it measures, or when the package is
   above its size ceiling.
 - The package may grow below its size ceiling with no approval. The ceiling is 125% of the median unpacked size of the
