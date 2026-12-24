@@ -1,5 +1,9 @@
 # Change log
 
+## 1.0.8 - 2026-12-24
+
+- Internal: Version 1 can be compiled with TypeScript 5.9.
+
 ## 1.0.7 - 2026-12-24
 
 - Fixed: The notes of a GitHub release are the change log entries of its version.

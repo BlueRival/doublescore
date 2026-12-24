@@ -9,6 +9,7 @@
     "types": []
   },
   "exclude": [
-    "test/**/*"
+    "test/**/*",
+    "vitest.config.mts"
   ]
 }
