@@ -312,7 +312,17 @@ Version 1 runs on Node.js 10 and newer, version 2 on Node.js 22.18.0 and newer.
 | 2       | `main`    | New features and all fixes.                                            |
 | 1       | `main_v1` | Security fixes only, for 12 months after the release of version 2.0.0. |
 
-`npm install doublescore` installs version 2. `npm install doublescore@1` installs the latest version 1.
+To install the latest version 2:
+
+```sh
+npm install doublescore
+```
+
+To install the latest version 1:
+
+```sh
+npm install doublescore@1
+```
 
 ## Contribute
 
