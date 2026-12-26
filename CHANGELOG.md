@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.70 - 2026-12-26
+
+- Fixed: The README and the package description say which functions return the type of their input: `clone()` and `mixin()`, not every function.
+
 ## 2.0.69 - 2026-12-24
 
 - Internal: `CODEOWNERS` names the team that reviews every change by its new name.
