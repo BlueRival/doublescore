@@ -1,17 +1,17 @@
 ## Overview {#points}
 
-### Combine
+### Merge settings with defaults {#combine}
 
-mixin puts one set of nested values on top of another and returns the result as new data.
+Say you want to change the log level and keep the rest of your settings. With `mixin`, you get a new settings object with just that change. Your defaults stay the same.
 
-### Copy
+### Copy nested data {#copy}
 
-clone copies nested data all the way down, and it copies dates and regular expressions too.
+If you copy an order with `clone`, you can change the quantity of tea in the copy and leave the original order alone. You get separate copies of dates and regular expressions too.
 
-### Visit every value
+### Find the path to each value {#visit-every-value}
 
-iterate goes through nested data and gives you each value with the path to it.
+With `iterate`, you get each leaf value along with the keys and array indexes that lead to it. In the example, the path to `error.log` prints as `log.files.1`.
 
-### Name the type
+### Check a value's type {#name-the-type}
 
-JavaScript can't easily tell you if a value is null, a list, a date or a whole number. getType can.
+You can use `getType` to tell `null`, an array and a date apart. It also tells you whether a number is an integer.
