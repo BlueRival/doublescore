@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.71 - 2026-12-26
+
+- Changed: The home page says in plainer words what each function is for.
+
 ## 2.0.70 - 2026-12-26
 
 - Fixed: The README and the package description say which functions return the type of their input: `clone()` and `mixin()`, not every function.
