@@ -15,7 +15,7 @@
 doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions. It is for JavaScript and
 TypeScript code that handles configuration, options and JSON.
 
-- **Typed:** each function returns the type it is given.
+- **Typed:** `clone()` and `mixin()` return the type of their input.
 - **Safe:** no function changes its input.
 - **Deep:** no function calls itself, so the depth of a structure is limited only by memory.
 - **Clear errors:** a circular structure, or an object that is not plain data, such as an instance of a class or a
@@ -192,8 +192,8 @@ await wait(250); // resolves after 250 ms
 
 ## Version 2
 
-Version 2 is a rewrite in strict TypeScript: each function returns the type of its input, and a wrong use fails to
-compile. What changes when you move from version 1:
+Version 2 is a rewrite in strict TypeScript: `clone()` and `mixin()` return the type of their input, and a wrong use
+fails to compile. What changes when you move from version 1:
 
 ### Import
 
@@ -219,7 +219,7 @@ const copy = clone(config); // the type of config
 mixin(defaults, { port: '80' }); // fails to compile: port is a number
 ```
 
-Each function returns the type of its input, and `mixin()` checks each source against the target.
+`clone()` and `mixin()` return the type of their input, and `mixin()` checks each source against the target.
 
 ### iterate()
 
