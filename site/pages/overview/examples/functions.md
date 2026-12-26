@@ -1,10 +1,10 @@
 ## Examples
 
-Each function of doublescore, with a short example. The comments show what the example prints.
+There's a short example for each function in doublescore. The comments show what each example prints.
 
 ### mixin {#mixin}
 
-Merges objects into a new one, all the way down. Where two objects set the same value, the one passed later wins. The objects you pass in stay the same.
+When you call `mixin`, it makes a deep copy of the first object and merges the others into the copy from left to right. In the last call, both sources set `port`, so the last one wins. The original objects stay the same.
 
 ```javascript Example of mixin
 import doublescore, { mixin } from 'doublescore';
@@ -23,7 +23,7 @@ console.log(mixin(defaults, { port: 8080 }, { port: 3000 }));
 
 ### clone {#clone}
 
-Makes a full copy of plain objects and arrays, with nested values, dates and regular expressions copied too. Changing the copy leaves the original as it was.
+A call to `clone` copies plain objects and arrays at every level, including dates and regular expressions. You can change the copy without changing the original.
 
 ```javascript Example of clone
 import { clone } from 'doublescore';
@@ -45,7 +45,7 @@ console.log(copy.placed instanceof Date, copy.placed === order.placed);
 
 ### iterate {#iterate}
 
-Calls your function for every value inside nested objects and arrays, with the path that leads to it.
+You pass `iterate` a value and a function. Each time `iterate` reaches a leaf, like a file name in the `files` array, it calls your function with that value and the path of keys and indexes that led to it.
 
 ```javascript Example of iterate
 import { iterate } from 'doublescore';
@@ -64,7 +64,7 @@ iterate(settings, (value, path) => console.log(path.join('.'), value));
 
 ### flatten {#flatten}
 
-Returns every value inside nested objects and arrays as one flat list.
+Pass nested objects and arrays to `flatten` and you get their leaf values in order in one flat array.
 
 ```javascript Example of flatten
 import { flatten } from 'doublescore';
@@ -75,7 +75,7 @@ console.log(flatten([1, [2, 3]], { a: 4, b: [5, 6] }));
 
 ### getType {#getType}
 
-Names the type of a value. It tells apart what typeof does not: null, arrays, dates, regular expressions, not-a-number, infinity, whole numbers and fractions.
+You get a more specific type from `getType` than from `typeof`. It distinguishes `null`, arrays, dates and regular expressions. For numbers, it tells integers, fractions, infinity and `NaN` (`not-a-number`) apart.
 
 ```javascript Example of getType
 import { getType } from 'doublescore';
@@ -106,7 +106,7 @@ console.log(getType({}));
 
 ### isArray {#isArray}
 
-Says whether a value is an array.
+Use `isArray` to check whether a value is an array.
 
 ```javascript Example of isArray
 import { isArray } from 'doublescore';
@@ -117,7 +117,7 @@ console.log(isArray([1, 2]), isArray({ 0: 1, length: 1 }));
 
 ### isNumber {#isNumber}
 
-Says whether a value is a number. NaN is not.
+You get `true` from `isNumber` for a number, including `Infinity`. You get `false` for `NaN` and for a string like `'42'`.
 
 ```javascript Example of isNumber
 import { isNumber } from 'doublescore';
@@ -128,7 +128,7 @@ console.log(isNumber(42), isNumber(NaN), isNumber('42'));
 
 ### isObject {#isObject}
 
-Says whether a value is an object. Arrays and null are not.
+The `isObject` check returns `true` for objects, including dates. It returns `false` for arrays, `Number` objects and `null`.
 
 ```javascript Example of isObject
 import { isObject } from 'doublescore';
@@ -144,9 +144,9 @@ console.log(
 
 ### timer and wait {#timer}
 
-timer starts a clock and returns a function that gives the milliseconds since the start. Pass true to start the clock again. It still returns the time up to that moment.
+Call `timer` to start the clock. It returns a function, called `elapsed` here, that tells you how many milliseconds have passed. Call `elapsed(true)` to get the time so far and start counting again.
 
-wait returns a promise that resolves after the milliseconds you give it. The example checks only that at least the time waited has passed, give or take the clock's 1 ms steps.
+When you call `wait`, you get a promise that resolves after the number of milliseconds you specify. The clock measures time in 1 ms steps, so the example allows for that when it checks how much time has passed.
 
 ```javascript Example of timer and wait
 import { timer, wait } from 'doublescore';
@@ -162,7 +162,7 @@ console.log(elapsed() >= 18);
 // true
 ```
 
-### wrapped values {#wrapped}
+### Wrapped values {#wrapped}
 
 Every function except timer and wait can also be called on a wrapped value, with the same result.
 
