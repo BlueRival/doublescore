@@ -1,5 +1,9 @@
 # Change log
 
+## 2.0.72 - 2026-12-26
+
+- Internal: The documents say who may approve a pull request, and that nobody bypasses a test.
+
 ## 2.0.71 - 2026-12-26
 
 - Changed: The home page says in plainer words what each function is for.
