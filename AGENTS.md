@@ -37,9 +37,12 @@ ceiling needs no approval.
   them from the `## Change log` section.
 - `site` is the folder of the home page. Its examples run in the script `test:real`, and a change to what a function
   does updates them in the same pull request.
-- A merged pull request is a release on npm. A pull request merges only through the release queue, after an admin
-  approves its head commit: an approving review, or the label `release` on the admin's own pull request. An agent
-  never approves or labels a pull request it did not get the admin's go-ahead for.
+- A merged pull request is a release on npm. A pull request merges only through the release queue, after its head
+  commit is approved. CONTRIBUTING.md, under "Releases", says who may approve.
+- An AI agent directed by an owner or a release manager approves its own finished work and internal work with the label
+  `release`, without asking anyone. It never approves, labels or merges a pull request from the public: that waits for
+  an owner.
+- Nobody bypasses a test. Only an owner approves skipping one, case by case.
 
 ## Procedures
 
