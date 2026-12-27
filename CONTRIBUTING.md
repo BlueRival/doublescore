@@ -110,9 +110,9 @@ Who may approve a pull request:
   approves, labels or merges it.
 - A pull request from Dependabot is internal work. Whoever approves it first checks that only versions change, and that
   each pinned commit is the one of its release.
-- The release queue checks the role of the account that approved, at that moment. The version of the
-  shared workflow that doublescore uses now accepts only the admin role; newer versions also accept the maintain role,
-  which release managers have. The write role is not enough, and the bot never admits its own work.
+- The release queue checks the role of the account that approved, at that moment. An owner has
+  the admin role, and that approves anything. A release manager has the maintain role, and that approves internal work
+  only. The write role is not enough, and the bot never admits its own work.
 - The release bot does the merging, through a bypass that works only on pull requests. It never pushes to `main`.
 
 Nobody bypasses a test, in any role:
