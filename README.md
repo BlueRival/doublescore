@@ -15,6 +15,8 @@
 doublescore copies, merges and walks plain data: objects, arrays, dates and regular expressions. It is for JavaScript and
 TypeScript code that handles configuration, options and JSON.
 
+We kept doublescore small on purpose because we're aiming for the 1% of things you use 99% of the time.
+
 - **Typed:** `clone()` and `mixin()` return the type of their input.
 - **Safe:** no function changes its input.
 - **Deep:** no function calls itself, so the depth of a structure is limited only by memory.
@@ -57,6 +59,16 @@ const copy = clone(options); // a deep copy, typed like options
 | [`isArray`, `isNumber`, `isObject`](#isarray-isnumber-and-isobject) | Answer one question each.                                                    |
 | [`timer`](#timer)                                                   | Measures elapsed milliseconds.                                               |
 | [`wait`](#wait)                                                     | Resolves after a number of milliseconds.                                     |
+
+## How doublescore compares with underscore and async
+
+If you know underscore, six names in doublescore will look familiar. Only `isArray` works the same way. In underscore, `clone` copies just the top level. In doublescore, it copies every level.
+
+We limited doublescore to 10 primitives for everyday tasks. You can use them to build many of underscore's data functions.
+
+By comparison, underscore is big and comes with its own style of programming. Unpacked on npm, underscore 1.13.9 is 963 KB, async 3.2.6 is 808 KB and doublescore is under 39 KB.
+
+If you want all of underscore or async, use that library. We don't claim doublescore is more complete or more robust, and it isn't a replacement for either.
 
 ## Usage
 

@@ -174,3 +174,29 @@ const value = { tea: [1, 2] };
 console.log(__(value).clone(), clone(value));
 // { tea: [ 1, 2 ] } { tea: [ 1, 2 ] }
 ```
+
+### Build your own functions with doublescore {#build-your-own}
+
+Say you want to combine several lists and keep each value just once. In underscore, you'd use `union`. That's one of many functions for working with data that you can build from the primitives in doublescore.
+
+Here we use `flatten` to write our own `union`. Then we use `iterate` and `getType` to write `countTypes`, which tells you how many values of each type you have in nested data.
+
+```javascript Example of functions built from doublescore
+import { flatten, getType, iterate } from 'doublescore';
+
+const union = (...lists) => [...new Set(flatten(...lists))];
+
+const countTypes = data => {
+  const counts = {};
+  iterate(data, leaf => {
+    counts[getType(leaf)] = (counts[getType(leaf)] ?? 0) + 1;
+  });
+  return counts;
+};
+
+console.log(union([1, 2, 3], [2, 3, 4]));
+// [ 1, 2, 3, 4 ]
+
+console.log(countTypes({ name: 'tea', sizes: [1, 2.5], price: 4 }));
+// { string: 1, integer: 2, float: 1 }
+```
