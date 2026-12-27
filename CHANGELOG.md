@@ -1,5 +1,10 @@
 # Change log
 
+## 2.1.1 - 2026-12-27
+
+- Added: The README and the home page say what doublescore is for, next to underscore and async, with an example that builds two functions from its primitives.
+- Changed: The package is smaller. The comments are only in the type files, where editors show them.
+
 ## 2.1.0 - 2026-12-27
 
 - Added: `__` is another name of doublescore: `import doublescore, { __, mixin } from 'doublescore'`, or `const { __, mixin } = require('doublescore')`.
