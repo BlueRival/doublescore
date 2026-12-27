@@ -16,7 +16,7 @@ export const {
   timer,
   wait,
 } = doublescore;
-export default doublescore;
+export { doublescore as __, doublescore as default };
 export type Path = doublescore.Path;
 export type TypeName = doublescore.TypeName;
 export type Value = doublescore.Value;

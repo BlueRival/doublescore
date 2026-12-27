@@ -7,6 +7,11 @@ describe('ESM entry', () => {
     assert.strictEqual(esm, __);
   });
 
+  it('names that function __ too, for import and for require', () => {
+    assert.strictEqual(named.__, __);
+    assert.strictEqual(__.__, __);
+  });
+
   it('names each member of that function', () => {
     assert.deepStrictEqual(
       [

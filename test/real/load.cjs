@@ -22,4 +22,7 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(doublescore.flatten([1, [2, { c: 3 }]]), [1, 2, 3]);
 assert.strictEqual(doublescore.getType(1.5), 'float');
 assert.strictEqual(doublescore({ a: 1 }).isObject(), true);
+const { __, mixin } = doublescore;
+assert.strictEqual(__, doublescore);
+assert.deepStrictEqual(__({ a: 1 }).mixin({ a: 2 }), mixin({ a: 1 }, { a: 2 }));
 console.log('require loads doublescore');
