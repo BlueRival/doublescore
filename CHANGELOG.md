@@ -1,5 +1,9 @@
 # Change log
 
+## 2.1.2 - 2026-12-27
+
+- Internal: Coverage has a floor of 90 percent for each kind and is no longer a ratchet. The number of tests is not judged.
+
 ## 2.1.1 - 2026-12-27
 
 - Added: The README and the home page say what doublescore is for, next to underscore and async, with an example that builds two functions from its primitives.

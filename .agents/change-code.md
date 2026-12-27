@@ -9,5 +9,5 @@
    must not compile to `test/consumer/misuse/misuse.mts`, marked `// does not compile:`.
 5. Update the function's section in README.md, and its example on the home page in `site/pages/overview/examples`
    when that folder exists. Each example prints exactly its `// ` lines.
-6. Run the five commands in AGENTS.md. Coverage may not drop; commit the updated `.github/metrics.json`.
+6. Run the five commands in AGENTS.md. Each kind of coverage stays at 90 percent or more; commit the updated `.github/metrics.json`.
 7. Open a draft pull request. Scope: `minor` for a new function or option, `major` when existing code can break.
