@@ -15,3 +15,9 @@ With `iterate`, you get each leaf value along with the keys and array indexes th
 ### Check a value's type {#name-the-type}
 
 You can use `getType` to tell `null`, an array and a date apart. It also tells you whether a number is an integer.
+
+### Why doublescore has just 10 functions {#small-on-purpose}
+
+You could use underscore every day and still use only a few of its more than 100 functions. We kept doublescore small on purpose. We're aiming for the 1% of things you use 99% of the time.
+
+If you want everything underscore or async has to offer, use that library. We didn't build doublescore to replace either one, and we don't claim it's more complete or more robust.

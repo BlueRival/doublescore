@@ -10,9 +10,9 @@
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "scorecard": 9.7,
-  "releaseMinutes": 4,
+  "releaseMinutes": 3.5,
   "size": {
-    "bytes": 38915,
+    "bytes": 35134,
     "ceiling": 38946,
     "comparables": [
       {

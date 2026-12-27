@@ -11,8 +11,14 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 rmSync(join(root, 'dist'), { recursive: true, force: true });
 
 const tsc = join(root, 'node_modules', 'typescript', 'bin', 'tsc');
-const built = spawnSync(process.execPath, [tsc, '-p', 'tsconfig.build.json'], {
-  cwd: root,
-  stdio: 'inherit',
-});
-process.exitCode = built.status === 0 ? 0 : 1;
+const compile = (...options: readonly string[]): boolean =>
+  spawnSync(process.execPath, [tsc, '-p', 'tsconfig.build.json', ...options], {
+    cwd: root,
+    stdio: 'inherit',
+  }).status === 0;
+
+// The comments are published once, in the type files, where editors show them.
+const built =
+  compile('--emitDeclarationOnly') &&
+  compile('--declaration', 'false', '--removeComments');
+process.exitCode = built ? 0 : 1;
