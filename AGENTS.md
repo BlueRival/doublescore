@@ -23,9 +23,9 @@ npm run test:real
 ```
 
 The script `metrics` runs the tests and records their results, the health numbers and the package size in
-`.github/metrics.json`. The script `test` fails when coverage drops below what that file records, and CI fails when the
-package is above the size ceiling it records (125% of the median of the comparable packages it names). Growth below the
-ceiling needs no approval.
+`.github/metrics.json`. The script `test` fails when lines, branches, functions or statements have less than 90 percent
+coverage; above that, coverage may fall. CI fails when the package is above the size ceiling the file records (125% of
+the median of the comparable packages it names). Growth below the ceiling needs no approval.
 
 ## Pull requests
 

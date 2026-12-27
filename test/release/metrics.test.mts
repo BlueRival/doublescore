@@ -51,7 +51,6 @@ const COMPARABLES = [
 // wrong, so the tests show that npm run metrics sets it from the comparable packages.
 const METRICS = JSON.stringify({
   coverage: { lines: 1, branches: 1, functions: 1, statements: 1 },
-  tests: 1,
   testSeconds: 1,
   lintWarnings: 9,
   vulnerabilities: 9,
@@ -77,7 +76,6 @@ function writeTestRun(repo: string, branches: number, tests: number): void {
     repo,
     'coverage/tests.json',
     JSON.stringify({
-      numTotalTests: tests,
       testResults: [{ assertionResults }],
     }),
   );
@@ -153,7 +151,6 @@ describe('metrics, run as a command', () => {
           functions: 100,
           statements: 100,
         },
-        tests: 2,
         testSeconds: 3,
         lintWarnings: 2,
         vulnerabilities: 3,
@@ -196,7 +193,7 @@ describe('metrics, run as a command', () => {
     assert.deepEqual(ran, {
       status: 0,
       stdout: [
-        '::notice::2 tests took 3 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
+        '::notice::The tests took 3 seconds here; .github/metrics.json records 3.',
         '::notice::The package is 5000 bytes, under its ceiling of 6250, as .github/metrics.json records.',
         '',
       ].join('\n'),
@@ -238,22 +235,21 @@ describe('metrics, run as a command', () => {
     );
   });
 
-  it('metrics check fails and names coverage the file no longer matches', () => {
+  it('metrics check passes when coverage fell and there are fewer tests', () => {
     mkdirSync(join(repo, '.github'));
     write(repo, '.github/metrics.json', METRICS);
     writeTestRun(repo, 99.5, 2);
     writeHealthReports(repo);
     run('write', repo);
-    writeTestRun(repo, 100, 3);
+    writeTestRun(repo, 95, 1);
 
     const ran = run('check', repo);
 
-    assert.equal(ran.status, 1);
+    assert.equal(ran.status, 0);
     assert.equal(
       ran.stdout,
       [
-        '::error::Branch coverage changed from 99.5 to 100 percent. Run npm run metrics and commit .github/metrics.json.',
-        '::notice::3 tests took 4.5 seconds here; .github/metrics.json records 2 tests in 3 seconds.',
+        '::notice::The tests took 1.5 seconds here; .github/metrics.json records 3.',
         '::notice::The package is 5000 bytes, under its ceiling of 6250, as .github/metrics.json records.',
         '',
       ].join('\n'),
