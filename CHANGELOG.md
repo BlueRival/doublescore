@@ -1,5 +1,10 @@
 # Change log
 
+## 2.1.0 - 2026-12-27
+
+- Added: `__` is another name of doublescore: `import doublescore, { __, mixin } from 'doublescore'`, or `const { __, mixin } = require('doublescore')`.
+- Changed: The README and the examples of the home page use `__`.
+
 ## 2.0.72 - 2026-12-26
 
 - Internal: The documents say who may approve a pull request, and that nobody bypasses a test.
