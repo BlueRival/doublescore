@@ -1,3 +1,7 @@
+## 2.1.3 - 2026-12-27
+
+- Internal: The release workflow is version 0.0.9 of the shared one, so a release manager can approve internal work.
+
 ## 2.1.2 - 2026-12-27
 
 - Internal: Coverage has a floor of 90 percent for each kind and is no longer a ratchet. The number of tests is not judged.
