@@ -61,23 +61,23 @@ const copy = clone(options); // a deep copy, typed like options
 ## Usage
 
 ```typescript
-import doublescore, { clone, mixin } from 'doublescore';
+import __, { clone, mixin } from 'doublescore';
 ```
 
 ```javascript
-const doublescore = require('doublescore');
-const { clone, mixin } = doublescore;
+const { __, clone, mixin } = require('doublescore');
 ```
 
-Each function is a named export, and a member of the default export. A wrapped value gives the same functions with
-that value as their first argument:
+Each function is a named export, and a member of the default export. `__` is a named export too, the same as the
+default, so `import doublescore, { __ } from 'doublescore'` gives both names. A wrapped value gives the same functions
+with that value as their first argument:
 
 ```typescript
-doublescore(config).mixin(overrides); // the same as mixin(config, overrides)
+__(config).mixin(overrides); // the same as mixin(config, overrides)
 ```
 
-The types are exported too: `Value`, `TypeName`, `Path`, `Visitor` and `Wrapped`. With `require`, name them as
-`doublescore.Value` and so on.
+The types are exported too: `Value`, `TypeName`, `Path`, `Visitor` and `Wrapped`. With `import __ = require('doublescore')`,
+name them as `__.Value` and so on.
 
 ### clone()
 
@@ -202,7 +202,7 @@ fails to compile. What changes when you move from version 1:
 import * as __ from 'doublescore';
 
 // Version 2
-import doublescore from 'doublescore';
+import __ from 'doublescore';
 import { clone } from 'doublescore';
 ```
 
@@ -218,8 +218,6 @@ const copy = __.clone(config); // any
 const copy = clone(config); // the type of config
 mixin(defaults, { port: '80' }); // fails to compile: port is a number
 ```
-
-`clone()` and `mixin()` return the type of their input, and `mixin()` checks each source against the target.
 
 ### iterate()
 
@@ -243,7 +241,7 @@ __(a).iterate.flatten();
 
 // Version 2
 flatten(a, b);
-doublescore(a).flatten();
+__(a).flatten();
 ```
 
 `flatten()` is a function of its own.

@@ -3,6 +3,7 @@
 // and on no other. It is type checked, never run.
 
 import doublescore, {
+  __,
   clone,
   flatten,
   getType,
@@ -54,6 +55,7 @@ const looseWhole: Loose = mixin(loose, {
 const wrapped: Config = doublescore(config).mixin({ port: 1 });
 doublescore(config).mixin({ db: 5 }); // does not compile: db is an object
 doublescore(config).mixin({ db: { host: 5 } }); // does not compile: host is a string
+__(config).mixin({ port: '1' }); // does not compile: port is a number
 
 // getType names one of its kinds, and nothing else.
 const kind: TypeName = getType(1);

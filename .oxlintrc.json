@@ -25,6 +25,8 @@
     "no-new": "error",
     "no-return-assign": "error",
     "no-throw-literal": "error",
+    // __ is a public name of doublescore.
+    "no-underscore-dangle": ["error", { "allow": ["__"] }],
     "no-unused-expressions": "error",
     "no-useless-return": "error",
     "no-var": "error",

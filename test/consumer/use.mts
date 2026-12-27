@@ -1,6 +1,7 @@
 // A user's file that loads doublescore with import. It is type checked, never run.
 
-import __, {
+import doublescore, {
+  __,
   clone,
   flatten,
   getType,
@@ -29,6 +30,11 @@ const leaves: Value[] = flatten([1, [2, 3]]);
 iterate({ a: [1, 2] }, (leaf: Value, path: Path) => {
   console.error(leaf, path);
 });
+
+// __ and doublescore are the same function, and each names the types too.
+const same: typeof doublescore = __;
+const first: __.Value = leaves[0];
+const second: doublescore.Value = leaves[1];
 
 // The type of a wrapped value can be named.
 const wrapper: Wrapped<typeof defaults> = __(defaults);
@@ -63,6 +69,9 @@ console.error(
   elapsed,
   paused,
   leaves,
+  same,
+  first,
+  second,
   wrapped,
   deep,
   deepWrapped,

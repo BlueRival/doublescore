@@ -6,6 +6,7 @@
 
 import assert from 'node:assert';
 import doublescore, {
+  __,
   clone,
   flatten,
   getType,
@@ -18,6 +19,7 @@ import doublescore, {
   wait,
 } from 'doublescore';
 
+assert.strictEqual(__, doublescore);
 assert.deepStrictEqual(
   [
     clone,

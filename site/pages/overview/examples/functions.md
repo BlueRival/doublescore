@@ -7,11 +7,11 @@ There's a short example for each function in doublescore. The comments show what
 When you call `mixin`, it makes a deep copy of the first object and merges the others into the copy from left to right. In the last call, both sources set `port`, so the last one wins. The original objects stay the same.
 
 ```javascript Example of mixin
-import doublescore, { mixin } from 'doublescore';
+import __, { mixin } from 'doublescore';
 
 const defaults = { port: 80, log: { level: 'info', color: true } };
 
-console.log(doublescore(defaults).mixin({ log: { level: 'debug' } }));
+console.log(__(defaults).mixin({ log: { level: 'debug' } }));
 // { port: 80, log: { level: 'debug', color: true } }
 
 console.log(defaults);
@@ -164,13 +164,13 @@ console.log(elapsed() >= 18);
 
 ### Wrapped values {#wrapped}
 
-Every function except timer and wait can also be called on a wrapped value, with the same result.
+Every function except timer and wait can also be called on a wrapped value, with the same result. The examples import doublescore as `__`, a short name for it. To use both names, write `import doublescore, { __ } from 'doublescore'`.
 
 ```javascript Example of a wrapped value
-import doublescore, { clone } from 'doublescore';
+import __, { clone } from 'doublescore';
 
 const value = { tea: [1, 2] };
 
-console.log(doublescore(value).clone(), clone(value));
+console.log(__(value).clone(), clone(value));
 // { tea: [ 1, 2 ] } { tea: [ 1, 2 ] }
 ```

@@ -34,7 +34,7 @@ function wrap<T>(value: T): doublescore.Wrapped<T> {
 }
 
 // The functions are members of doublescore too, as require('doublescore').clone and so on.
-const doublescore = Object.assign(wrap, {
+const functions = Object.assign(wrap, {
   clone,
   flatten,
   getType,
@@ -46,6 +46,10 @@ const doublescore = Object.assign(wrap, {
   timer,
   wait,
 });
+
+// Typed by name, so the type file lists the functions once.
+const doublescore: typeof functions & { readonly __: typeof functions } =
+  Object.assign(functions, { __: functions });
 
 // A namespace of the same name adds the types to what require('doublescore') gives.
 // The namespace holds only types, so require() users can name them, for example doublescore.Value.
