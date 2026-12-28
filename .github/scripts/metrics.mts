@@ -19,6 +19,7 @@ import {
   minutesBetween,
   packageSize,
   sizeCeiling,
+  sizeWithoutLicense,
   testReport,
 } from './metrics-rules.mts';
 
@@ -109,11 +110,17 @@ function releaseMinutes(): number {
   return minutesBetween(merge.commit.committer.date, published);
 }
 
-// npm pack --dry-run --json: one entry for the one package, with its unpacked size: the
-// measure npm gives every published package as dist.unpackedSize.
+// npm pack --dry-run --json: one entry for the one package, with its files and its unpacked
+// size: the measure npm gives every published package as dist.unpackedSize.
+const MAX_PATH = 1000;
+const MAX_FILES = 10_000;
+const byteCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const packSchema = z.tuple([
   z.object({
-    unpackedSize: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+    unpackedSize: byteCount,
+    files: z
+      .array(z.object({ path: z.string().max(MAX_PATH), size: byteCount }))
+      .max(MAX_FILES),
   }),
 ]);
 
@@ -139,11 +146,12 @@ try {
     JSON.parse(readText(METRICS_FILE)),
     `${METRICS_FILE} is not valid`,
   );
-  const [{ unpackedSize }] = parseWith(
+  const [pack] = parseWith(
     packSchema,
     JSON.parse(readText(PACK_FILE)),
     `${PACK_FILE} is not an npm pack JSON report`,
   );
+  const packedSize = sizeWithoutLicense(pack);
   if (action === 'write') {
     const lint = parseWith(
       lintSchema,
@@ -169,14 +177,14 @@ try {
       releaseMinutes: releaseMinutes(),
       size: {
         ...recorded.size,
-        bytes: unpackedSize,
+        bytes: packedSize,
         ceiling: sizeCeiling(recorded.size.comparables),
       },
     };
     writeFileSync(METRICS_FILE, `${JSON.stringify(metrics, null, 2)}\n`);
   } else {
     console.log(`::notice::${testReport(recorded, measured)}`);
-    const size = packageSize(recorded.size, unpackedSize);
+    const size = packageSize(recorded.size, packedSize);
     console.log(`::${size.fails ? 'error' : 'notice'}::${size.text}`);
     if (size.fails) {
       process.exitCode = 1;

@@ -5,6 +5,7 @@ import {
   minutesBetween,
   packageSize,
   sizeCeiling,
+  sizeWithoutLicense,
   testReport,
   type Metrics,
 } from '../../.github/scripts/metrics-rules.mts';
@@ -76,6 +77,38 @@ const COMPARABLES = [
   { name: 'b', version: '1.0.0', bytes: 1000, why: 'Clones objects.' },
   { name: 'c', version: '1.0.0', bytes: 2000, why: 'Merges objects.' },
 ];
+
+describe('sizeWithoutLicense', () => {
+  it('leaves out the license file, under each name npm packages give it', () => {
+    for (const path of ['LICENSE', 'license', 'license.txt', 'LICENCE.md']) {
+      assert.equal(
+        sizeWithoutLicense({
+          unpackedSize: 1000,
+          files: [
+            { path, size: 300 },
+            { path: 'dist/index.js', size: 700 },
+          ],
+        }),
+        700,
+        path,
+      );
+    }
+  });
+
+  it('counts every other file, also one with license in its path', () => {
+    assert.equal(
+      sizeWithoutLicense({
+        unpackedSize: 1000,
+        files: [
+          { path: 'dist/license.js', size: 300 },
+          { path: 'dist/LICENSE', size: 300 },
+          { path: 'license.js', size: 400 },
+        ],
+      }),
+      1000,
+    );
+  });
+});
 
 describe('sizeCeiling', () => {
   it('is 125 percent of the median of an odd number of packages', () => {

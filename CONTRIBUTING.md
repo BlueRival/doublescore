@@ -45,7 +45,9 @@ Fork the repository on GitHub, make a branch from `main`, and open a pull reques
 - The package may grow below its size ceiling with no approval. The ceiling is 125% of the median unpacked size of the
   comparable packages that `.github/metrics.json` names, each with why it compares. Measure them again, and choose them
   again, at each major version and when doublescore adds a feature they lack. Then run the script `metrics`, which sets
-  the ceiling from them. To read the size of a package:
+  the ceiling from them. License files do not count, neither for doublescore nor for the comparable packages, because
+  the length of a license text says nothing about a package. To read the size of a package, from which you subtract the
+  size of its license file:
 
   ```sh
   npm view <name> dist.unpackedSize

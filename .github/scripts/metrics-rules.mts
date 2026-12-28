@@ -37,18 +37,19 @@ export interface MetricsFile extends Metrics {
 export interface Comparable {
   readonly name: string;
   readonly version: string;
-  /** Its unpacked size on npm (dist.unpackedSize), in bytes. */
+  /** Its unpacked size on npm (dist.unpackedSize) without its license file, in bytes. */
   readonly bytes: number;
   /** One line on why it compares. */
   readonly why: string;
 }
 
 /**
- * The size of what a user downloads: npm's unpacked size of the package. It may grow freely
- * up to the ceiling, 125 percent of the median of the comparable packages.
+ * The size of what a user downloads: npm's unpacked size of the package, without its license
+ * file. It may grow freely up to the ceiling, 125 percent of the median of the comparable
+ * packages.
  */
 export interface Size {
-  /** The unpacked size of this package, as npm pack --dry-run reports it, in bytes. */
+  /** The size of this package, as sizeWithoutLicense gives it, in bytes. */
   readonly bytes: number;
   /** The most bytes the package may have: sizeCeiling of the comparable packages. */
   readonly ceiling: number;
@@ -150,6 +151,28 @@ export function measuredMetrics(
 /** The test time of a run, against the one the file records. It depends on the machine, so nothing judges it. */
 export function testReport(recorded: Metrics, measured: Metrics): string {
   return `The tests took ${String(measured.testSeconds)} seconds here; ${METRICS_FILE} records ${String(recorded.testSeconds)}.`;
+}
+
+/** The part of the report of npm pack --json the rules read. */
+export interface PackReport {
+  readonly unpackedSize: number;
+  readonly files: readonly { readonly path: string; readonly size: number }[];
+}
+
+// The license file at the root of a package, under the names npm packages give it.
+const LICENSE_FILE = /^licen[cs]e(?:\.(?:md|txt))?$/iu;
+
+/**
+ * The unpacked size of a package without its license file. The length of a license text says
+ * nothing about the package: the Apache License is ten times as long as the MIT License.
+ */
+export function sizeWithoutLicense({
+  unpackedSize,
+  files,
+}: PackReport): number {
+  return files
+    .filter(file => LICENSE_FILE.test(file.path))
+    .reduce((size, file) => size - file.size, unpackedSize);
 }
 
 const CEILING_PERCENT = 125;
