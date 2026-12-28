@@ -1,5 +1,9 @@
 # Change log
 
+## 2.1.4 - 2026-12-28
+
+- Changed: the package has more keywords, so a search on npm finds it by what it does.
+
 ## 2.1.3 - 2026-12-27
 
 - Internal: The release workflow is version 0.0.9 of the shared one, so a release manager can approve internal work.
