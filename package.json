@@ -35,7 +35,17 @@
     "isArray",
     "timer",
     "getTypes",
-    "typeof"
+    "typeof",
+    "underscore",
+    "lodash",
+    "async",
+    "deep-clone",
+    "deep-merge",
+    "merge",
+    "flatten",
+    "sleep",
+    "typescript",
+    "utility"
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
