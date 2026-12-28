@@ -337,4 +337,4 @@ See [SECURITY.md](https://github.com/BlueRival/doublescore/blob/main/SECURITY.md
 
 ## License
 
-MIT. See [LICENSE](https://github.com/BlueRival/doublescore/blob/main/LICENSE).
+Apache License 2.0. See [LICENSE](https://github.com/BlueRival/doublescore/blob/main/LICENSE).

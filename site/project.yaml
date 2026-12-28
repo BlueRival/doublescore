@@ -10,7 +10,7 @@ repository: https://github.com/BlueRival/doublescore
 first_released: 2014
 requirements:
   Node.js: 22.18 or newer
-license: MIT
+license: Apache-2.0
 badges:
   - text: 'Release'
     picture: https://github.com/BlueRival/doublescore/actions/workflows/release.yml/badge.svg
