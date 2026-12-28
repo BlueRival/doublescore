@@ -1,3 +1,8 @@
+## 2.2.0 - 2026-12-28
+
+- Changed: doublescore is under the Apache License 2.0. Versions up to 2.1.4 stay under the MIT License.
+- Internal: the size check of the package does not count license files.
+
 ## 2.1.4 - 2026-12-28
 
 - Changed: the package has more keywords, so a search on npm finds it by what it does.

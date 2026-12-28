@@ -81,12 +81,19 @@ function writeTestRun(repo: string, branches: number, tests: number): void {
   );
 }
 
-// What npm pack --dry-run --json leaves in coverage/: the package and its unpacked size.
-function writePack(repo: string, unpackedSize: number): void {
+// What npm pack --dry-run --json leaves in coverage/: the package, with a license of 300
+// bytes that its size leaves out.
+function writePack(repo: string, size: number): void {
   write(
     repo,
     'coverage/pack.json',
-    JSON.stringify([{ name: 'x', unpackedSize, files: [] }]),
+    JSON.stringify([
+      {
+        name: 'x',
+        unpackedSize: size + 300,
+        files: [{ path: 'LICENSE', size: 300 }],
+      },
+    ]),
   );
 }
 
