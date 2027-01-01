@@ -1,5 +1,9 @@
 # Change log
 
+## 2.2.1 - 2027-01-01
+
+- SECURITY.md says that version 0 is strictly for non-production use, and that all our software is used at your own risk and has no warranty.
+
 ## 2.2.0 - 2026-12-28
 
 - Changed: doublescore is under the Apache License 2.0. Versions up to 2.1.4 stay under the MIT License.
